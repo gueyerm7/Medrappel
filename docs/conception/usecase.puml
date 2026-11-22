@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+skinparam handwritten true
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Utilisateur" as U
+
+rectangle "MedRappel / Pharmeo" {
+  usecase "Consulter la liste\ndes médicaments" as UC1
+  usecase "Ajouter un médicament" as UC2
+  usecase "Scanner code-barres" as UC3
+  usecase "Modifier / Supprimer\nun médicament" as UC4
+  usecase "Programmer un rappel\nde prise" as UC5
+  usecase "Consulter l'historique\ndes prises" as UC6
+  usecase "Recevoir alerte\n(stock bas / rappel)" as UC7
+  usecase "Rechercher une pharmacie\nà proximité" as UC8
+  usecase "Consulter infos médicament\n(API REST)" as UC9
+}
+
+U --> UC1
+U --> UC2
+U --> UC4
+U --> UC5
+U --> UC6
+U --> UC8
+
+UC2 .> UC3 : <<extend>>
+UC2 .> UC9 : <<include>>
+UC5 .> UC7 : <<include>>
+
+@enduml

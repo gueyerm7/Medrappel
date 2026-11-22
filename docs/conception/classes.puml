@@ -1,0 +1,53 @@
+@startuml
+skinparam handwritten true
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+class Medicament {
+  +id: long
+  +nom: String
+  +forme: String
+  +dosage: String
+  +quantiteStock: int
+  +seuilAlerte: int
+  +datePeremption: Date
+  +codeBarres: String
+}
+
+class Posologie {
+  +id: long
+  +medicamentId: long
+  +frequence: String
+  +heureRappel: String
+  +doseParPrise: String
+  +actif: boolean
+}
+
+class PriseHistorique {
+  +id: long
+  +medicamentId: long
+  +dateHeurePrevue: DateTime
+  +dateHeurePrise: DateTime
+  +statut: String  ' pris / manque / reporte
+}
+
+class PharmacieCache {
+  +id: long
+  +nom: String
+  +adresse: String
+  +latitude: double
+  +longitude: double
+  +type: String ' garde / proximite
+}
+
+Medicament "1" -- "0..*" Posologie : possède >
+Medicament "1" -- "0..*" PriseHistorique : génère >
+
+note right of PharmacieCache
+  Données optionnelles/cache
+  issues d'une recherche
+  (géoloc / API)
+end note
+
+@enduml

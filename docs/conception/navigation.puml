@@ -1,0 +1,43 @@
+@startuml
+skinparam handwritten true
+skinparam monochrome true
+skinparam shadowing false
+
+title Navigation principale - MedRappel
+
+[*] --> Accueil
+
+state Accueil {
+  [*] --> ListeMedicaments
+}
+
+Accueil --> DetailMedicament : clic sur item
+Accueil --> AjoutMedicament : bouton +
+Accueil --> Pharmacies : menu / bouton
+Accueil --> Historique : menu / onglet
+
+AjoutMedicament --> ScanCodeBarres : scanner (caméra)
+ScanCodeBarres --> AjoutMedicament : résultat scan
+AjoutMedicament --> Accueil : enregistrer / annuler
+
+DetailMedicament --> ModifierMedicament : modifier
+DetailMedicament --> Accueil : retour / supprimer
+
+ModifierMedicament --> DetailMedicament : valider / annuler
+
+Pharmacies --> CarteExterne : Intent implicite\n(ouvrir carte)
+
+Historique --> Accueil : retour
+
+note right of Accueil
+  ListView + ArrayAdapter
+  Menu, dialogues,
+  ProgressBar (chargements)
+end note
+
+note bottom of Pharmacies
+  Géolocalisation + API REST (JSON)
+  Traitement en arrière-plan
+end note
+
+@enduml
