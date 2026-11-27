@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : strings.xml
+  Description  : Centralisation des textes de l'application
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<resources>
+    <string name="app_name">MedRappel</string>
+    <string name="app_tagline">Votre armoire à pharmacie au quotidien</string>
+
+    <string name="annuler">Annuler</string>
+    <string name="enregistrer">Enregistrer</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="modifier">Modifier</string>
+    <string name="fermer">Fermer</string>
+    <string name="ok">OK</string>
+    <string name="ajouter">Ajouter</string>
+    <string name="retour">Retour</string>
+
+    <!-- Écran d'accueil -->
+    <string name="accueil_bonjour">Bonjour,</string>
+    <string name="accueil_titre">Mon armoire à pharmacie</string>
+    <string name="resume_armoire_initial">Chargement de votre armoire…</string>
+    <string name="resume_armoire">%1$d médicaments • %2$d alerte(s)</string>
+    <string name="aucun_medicament">Aucun médicament enregistré.\nAppuyez sur + pour ajouter votre premier médicament.</string>
+    <string name="ajouter_medicament">Ajouter un médicament</string>
+    <string name="historique">Historique des prises</string>
+    <string name="pharmacies">Pharmacies à proximité</string>
+    <string name="a_propos">À propos</string>
+    <string name="apropos_message">MedRappel (Pharmeo)\nVersion 1.0\n\nApplication de gestion d\'armoire à pharmacie et de rappels de prise.\nProjet Android — 4IIR.</string>
+    <string name="stock_restant">Stock : %1$d</string>
+    <string name="stock_bas">Stock bas</string>
+    <string name="stock_ok">Stock suffisant</string>
+    <string name="peremption_label">Péremption : %1$s</string>
+    <string name="supprimer_titre">Supprimer le médicament</string>
+    <string name="supprimer_message">Voulez-vous vraiment supprimer « %1$s » de votre armoire ?</string>
+    <string name="medicament_supprime">Médicament supprimé</string>
+    <string name="medicament_ajoute">Médicament ajouté à votre armoire</string>
+    <string name="medicament_modifie">Médicament mis à jour</string>
+
+    <!-- Écran d'ajout / modification -->
+    <string name="ajout_titre">Ajouter un médicament</string>
+    <string name="modifier_titre">Modifier le médicament</string>
+    <string name="scan_bouton">Scanner le code-barres</string>
+    <string name="scan_titre">Scan simulé</string>
+    <string name="scan_message">La caméra sera intégrée dans une prochaine étape du projet.\nChoisissez un code de démonstration :</string>
+    <string name="champ_nom">Nom du médicament</string>
+    <string name="champ_dosage">Dosage (ex. 500 mg)</string>
+    <string name="champ_quantite">Quantité en stock</string>
+    <string name="champ_seuil">Seuil d\'alerte</string>
+    <string name="champ_forme">Forme galénique</string>
+    <string name="champ_date">Date de péremption</string>
+    <string name="champ_heure">Heure du rappel</string>
+    <string name="champ_posologie">Posologie</string>
+    <string name="champ_code">Code-barres</string>
+    <string name="moment_prise">Moment de prise</string>
+    <string name="moment_matin">Matin</string>
+    <string name="moment_midi">Midi</string>
+    <string name="moment_soir">Soir</string>
+    <string name="rappel_actif">Activer un rappel de prise</string>
+    <string name="erreur_nom">Veuillez saisir le nom du médicament</string>
+    <string name="erreur_dosage">Veuillez saisir le dosage</string>
+    <string name="erreur_quantite">La quantité doit être supérieure à 0</string>
+    <string name="erreur_seuil">Le seuil doit être un nombre positif</string>
+    <string name="erreur_date">Veuillez choisir une date de péremption</string>
+    <string name="erreur_heure">Veuillez choisir une heure de rappel</string>
+    <string name="erreur_formulaire">Vérifiez les champs signalés</string>
+    <string name="date_non_definie">Date</string>
+    <string name="heure_non_definie">Heure</string>
+    <string name="info_requis">Les champs nom, dosage, quantité et date sont obligatoires.</string>
+
+    <!-- Écran de détail -->
+    <string name="detail_titre">Fiche du médicament</string>
+    <string name="label_stock">Stock</string>
+    <string name="label_seuil">Seuil d\'alerte</string>
+    <string name="label_peremption">Péremption</string>
+    <string name="label_rappel">Rappel</string>
+    <string name="label_moment">Moment</string>
+    <string name="label_posologie">Posologie</string>
+    <string name="label_code">Code-barres</string>
+    <string name="valeur_stock">%1$d unité(s)</string>
+    <string name="valeur_seuil">%1$d unité(s)</string>
+    <string name="rappel_aucun">Aucun rappel</string>
+
+    <!-- Historique -->
+    <string name="historique_titre">Historique des prises</string>
+    <string name="historique_resume">%1$d prise(s) enregistrée(s)</string>
+    <string name="ajouter_prise">Ajouter une prise</string>
+    <string name="choisir_medicament">Choisir le médicament</string>
+    <string name="prise_ajoutee">Prise enregistrée</string>
+    <string name="prise_supprimee">Prise supprimée</string>
+    <string name="supprimer_prise_titre">Supprimer la prise</string>
+    <string name="supprimer_prise_message">Supprimer la prise de « %1$s » du %2$s à %3$s ?</string>
+    <string name="trier_par_date">Trier par date</string>
+    <string name="trier_par_nom">Trier par nom</string>
+    <string name="tri_effectue">Liste triée</string>
+    <string name="statut_prise">Prise</string>
+    <string name="statut_manquee">Manquée</string>
+    <string name="statut_reportee">Reportée</string>
+    <string name="aucune_prise">Aucune prise enregistrée pour le moment.</string>
+    <string name="aucun_medicament_pour_prise">Ajoutez d\'abord un médicament à votre armoire.</string>
+
+    <!-- Pharmacies -->
+    <string name="pharmacie_titre">Pharmacies à proximité</string>
+    <string name="pharmacie_sous_titre">Trouvez une pharmacie ouverte ou de garde près de vous.</string>
+    <string name="ouvrir_carte">Ouvrir la carte</string>
+    <string name="pharmacie_garde">De garde</string>
+    <string name="itineraire">Itinéraire</string>
+    <string name="appeler">Appeler</string>
+    <string name="aucune_app_carte">Aucune application de carte trouvée</string>
+    <string name="aucune_app_tel">Aucune application de téléphone trouvée</string>
+    <string name="pharmacie_info">Résultats de démonstration. La géolocalisation sera intégrée dans une prochaine étape.</string>
+
+    <!-- Descriptions de contenu -->
+    <string name="cd_medicament">Médicament</string>
+    <string name="cd_pharmacie">Pharmacie</string>
+    <string name="cd_logo">Logo MedRappel</string>
+</resources>

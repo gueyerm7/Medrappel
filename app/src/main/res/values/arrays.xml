@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : arrays.xml
+  Description  : Tableaux de valeurs (formes galéniques, scan de démonstration)
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<resources>
+    <string-array name="formes">
+        <item>Comprimé</item>
+        <item>Gélule</item>
+        <item>Sirop</item>
+        <item>Spray</item>
+        <item>Crème</item>
+        <item>Injection</item>
+        <item>Gouttes</item>
+    </string-array>
+
+    <string-array name="scan_demo">
+        <item>Doliprane 500 mg — 3400930001234</item>
+        <item>Amoxicilline 1 g — 3400930005678</item>
+        <item>Vitamine D — 3400930009012</item>
+    </string-array>
+
+    <string-array name="scan_noms">
+        <item>Doliprane</item>
+        <item>Amoxicilline</item>
+        <item>Vitamine D</item>
+    </string-array>
+
+    <string-array name="scan_dosages">
+        <item>500 mg</item>
+        <item>1 g</item>
+        <item>1000 UI</item>
+    </string-array>
+
+    <string-array name="scan_codes">
+        <item>3400930001234</item>
+        <item>3400930005678</item>
+        <item>3400930009012</item>
+    </string-array>
+</resources>

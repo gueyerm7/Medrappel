@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : menu_accueil.xml
+  Description  : Menu d'options de l'écran d'accueil
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_ajouter"
+        android:icon="@drawable/ic_add"
+        android:title="@string/ajouter_medicament"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_historique"
+        android:icon="@drawable/ic_history"
+        android:title="@string/historique"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_pharmacies"
+        android:icon="@drawable/ic_pharmacy"
+        android:title="@string/pharmacies"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_apropos"
+        android:icon="@drawable/ic_info"
+        android:title="@string/a_propos"
+        app:showAsAction="never" />
+</menu>
