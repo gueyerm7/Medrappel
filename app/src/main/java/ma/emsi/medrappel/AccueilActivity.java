@@ -1,7 +1,7 @@
 /*
  * Projet       : MedRappel
  * Fichier      : AccueilActivity.java
- * Description  : Etape 2 - ecran d'accueil : interface, liste et menus (sans logique metier)
+ * Description  : Écran d'accueil : liste des médicaments, menus et navigation
  * Responsable(s) :
  *   - MOUHAMED GUEYE
  *   - OUSSAMA NIGRO
@@ -12,60 +12,125 @@ package ma.emsi.medrappel;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.ArrayAdapter;
+import android.view.View;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import ma.emsi.medrappel.adapter.MedicamentAdapter;
+import ma.emsi.medrappel.data.MedicamentRepository;
+import ma.emsi.medrappel.model.Medicament;
 
 public class AccueilActivity extends AppCompatActivity {
+
+    private static final String TAG = "CycleVie";
+    private static final int REQUEST_AJOUT = 101;
+
+    private MedicamentRepository repository;
+    private MedicamentAdapter adapter;
+    private TextView tvResume;
+    private ListView listMedicaments;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_accueil);
+        Log.d(TAG, "AccueilActivity : onCreate()");
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        ListView liste = findViewById(R.id.listMedicaments);
-        liste.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,
-                new String[]{
-                        "Doliprane — 500 mg — stock 12",
-                        "Amoxicilline — 1 g — stock 4",
-                        "Vitamine D — 1000 UI — stock 20",
-                        "Sirop Toux — 150 ml — stock 1"
-                }));
-        liste.setEmptyView(findViewById(R.id.tvVide));
+        repository = MedicamentRepository.getInstance();
+        tvResume = findViewById(R.id.tvResume);
+        listMedicaments = findViewById(R.id.listMedicaments);
 
-        liste.setOnItemLongClickListener((parent, vue, position, id) -> {
-            PopupMenu popup = new PopupMenu(this, vue);
-            popup.inflate(R.menu.menu_item_medicament);
-            popup.setOnMenuItemClickListener(item -> {
-                confirmerSuppression();
-                return true;
-            });
-            popup.show();
+        adapter = new MedicamentAdapter(this, repository.getTous());
+        listMedicaments.setAdapter(adapter);
+        listMedicaments.setEmptyView(findViewById(R.id.tvVide));
+
+        listMedicaments.setOnItemClickListener((parent, view, position, id) ->
+                ouvrirDetail(adapter.getItem(position)));
+
+        listMedicaments.setOnItemLongClickListener((parent, view, position, id) -> {
+            afficherMenuContextuel(view, adapter.getItem(position));
             return true;
         });
 
-        findViewById(R.id.fabAjouter).setOnClickListener(v ->
-                startActivity(new Intent(this, AjoutMedicamentActivity.class)));
+        FloatingActionButton fab = findViewById(R.id.fabAjouter);
+        fab.setOnClickListener(v -> ouvrirAjout());
     }
 
-    private void confirmerSuppression() {
+    private void rafraichir() {
+        adapter.notifyDataSetChanged();
+        tvResume.setText(getString(R.string.resume_armoire,
+                repository.getTous().size(),
+                repository.getNombreAlertesStock()));
+    }
+
+    private void ouvrirDetail(Medicament medicament) {
+        Intent intent = new Intent(this, DetailMedicamentActivity.class);
+        intent.putExtra(DetailMedicamentActivity.EXTRA_ID, medicament.getId());
+        intent.putExtra(DetailMedicamentActivity.EXTRA_NOM, medicament.getNom());
+        startActivity(intent);
+    }
+
+    private void ouvrirAjout() {
+        Intent intent = new Intent(this, AjoutMedicamentActivity.class);
+        startActivityForResult(intent, REQUEST_AJOUT);
+    }
+
+    private void ouvrirModification(Medicament medicament) {
+        Intent intent = new Intent(this, AjoutMedicamentActivity.class);
+        intent.putExtra(AjoutMedicamentActivity.EXTRA_ID, medicament.getId());
+        startActivityForResult(intent, REQUEST_AJOUT);
+    }
+
+    private void afficherMenuContextuel(View ancre, Medicament medicament) {
+        PopupMenu popupMenu = new PopupMenu(this, ancre);
+        popupMenu.getMenuInflater().inflate(R.menu.menu_item_medicament, popupMenu.getMenu());
+        popupMenu.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_modifier) {
+                ouvrirModification(medicament);
+                return true;
+            }
+            if (item.getItemId() == R.id.action_supprimer) {
+                confirmerSuppression(medicament);
+                return true;
+            }
+            return false;
+        });
+        popupMenu.show();
+    }
+
+    private void confirmerSuppression(Medicament medicament) {
         new AlertDialog.Builder(this)
-                .setTitle("Supprimer le médicament ?")
-                .setMessage("Confirmation de suppression — démonstration de l'interface.")
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Supprimer", (dialog, which) ->
-                        Toast.makeText(this, "Médicament supprimé (démo)", Toast.LENGTH_SHORT).show())
+                .setTitle(R.string.supprimer_titre)
+                .setMessage(getString(R.string.supprimer_message, medicament.getNom()))
+                .setNegativeButton(R.string.annuler, null)
+                .setPositiveButton(R.string.supprimer, (dialog, which) -> {
+                    repository.supprimer(medicament.getId());
+                    rafraichir();
+                    Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void afficherAPropos() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.a_propos)
+                .setMessage(R.string.apropos_message)
+                .setPositiveButton(R.string.fermer, null)
                 .show();
     }
 
@@ -76,10 +141,10 @@ public class AccueilActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_ajouter) {
-            startActivity(new Intent(this, AjoutMedicamentActivity.class));
+            ouvrirAjout();
             return true;
         }
         if (id == R.id.action_historique) {
@@ -91,13 +156,51 @@ public class AccueilActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.action_apropos) {
-            new AlertDialog.Builder(this)
-                    .setTitle("À propos")
-                    .setMessage("MedRappel — étape 2 : interfaces et navigation.")
-                    .setPositiveButton("Fermer", null)
-                    .show();
+            afficherAPropos();
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_AJOUT && resultCode == RESULT_OK && data != null) {
+            String message = data.getStringExtra(AjoutMedicamentActivity.EXTRA_MESSAGE);
+            if (message != null) {
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, "AccueilActivity : onStart()");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Log.d(TAG, "AccueilActivity : onResume()");
+        rafraichir();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Log.d(TAG, "AccueilActivity : onPause()");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "AccueilActivity : onStop()");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "AccueilActivity : onDestroy()");
     }
 }

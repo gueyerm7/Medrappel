@@ -1,7 +1,7 @@
 /*
  * Projet       : MedRappel
  * Fichier      : HistoriqueActivity.java
- * Description  : Etape 2 - historique : liste et menus de démonstration
+ * Description  : Écran de l'historique des prises avec tri et ajout de prise
  * Responsable(s) :
  *   - MOUHAMED GUEYE
  *   - OUSSAMA NIGRO
@@ -10,18 +10,40 @@
  */
 package ma.emsi.medrappel;
 
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.ArrayAdapter;
+import android.view.View;
 import android.widget.ListView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
+
+import ma.emsi.medrappel.adapter.PriseAdapter;
+import ma.emsi.medrappel.data.MedicamentRepository;
+import ma.emsi.medrappel.data.PriseRepository;
+import ma.emsi.medrappel.model.Medicament;
+import ma.emsi.medrappel.model.Prise;
 
 public class HistoriqueActivity extends AppCompatActivity {
+
+    private PriseRepository priseRepository;
+    private MedicamentRepository medicamentRepository;
+    private PriseAdapter adapter;
+    private List<Prise> prises;
+    private TextView tvResume;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,18 +52,106 @@ public class HistoriqueActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
-        ListView liste = findViewById(R.id.listPrises);
-        liste.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1,
-                new String[]{
-                        "Doliprane — 30/11/2026 à 20:00",
-                        "Vitamine D — 29/11/2026 à 12:30",
-                        "Amoxicilline — 28/11/2026 à 08:00"
-                }));
-        liste.setEmptyView(findViewById(R.id.tvVide));
+        priseRepository = PriseRepository.getInstance();
+        medicamentRepository = MedicamentRepository.getInstance();
+        prises = priseRepository.getToutes();
+        tvResume = findViewById(R.id.tvResume);
 
-        findViewById(R.id.fabAjouter).setOnClickListener(v ->
-                Toast.makeText(this, "Ajout d'une prise (démo)", Toast.LENGTH_SHORT).show());
+        ListView listPrises = findViewById(R.id.listPrises);
+        adapter = new PriseAdapter(this, prises);
+        listPrises.setAdapter(adapter);
+        listPrises.setEmptyView(findViewById(R.id.tvVide));
+
+        listPrises.setOnItemLongClickListener((parent, view, position, id) -> {
+            confirmerSuppression(adapter.getItem(position));
+            return true;
+        });
+
+        FloatingActionButton fab = findViewById(R.id.fabAjouter);
+        fab.setOnClickListener(v -> ajouterPrise());
+
+        majResume();
+    }
+
+    private void majResume() {
+        tvResume.setText(getString(R.string.historique_resume, prises.size()));
+    }
+
+    private void ajouterPrise() {
+        List<Medicament> medicaments = medicamentRepository.getTous();
+        if (medicaments.isEmpty()) {
+            Toast.makeText(this, R.string.aucun_medicament_pour_prise, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        final String[] noms = new String[medicaments.size()];
+        for (int i = 0; i < medicaments.size(); i++) {
+            noms[i] = medicaments.get(i).getNom();
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.choisir_medicament)
+                .setItems(noms, (dialog, which) -> choisirDate(noms[which]))
+                .setNegativeButton(R.string.annuler, null)
+                .show();
+    }
+
+    private void choisirDate(String nomMedicament) {
+        Calendar calendrier = Calendar.getInstance();
+        new DatePickerDialog(this, (view, year, month, dayOfMonth) ->
+                choisirHeure(nomMedicament, year, month, dayOfMonth),
+                calendrier.get(Calendar.YEAR), calendrier.get(Calendar.MONTH),
+                calendrier.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void choisirHeure(String nomMedicament, int year, int month, int dayOfMonth) {
+        Calendar calendrier = Calendar.getInstance();
+        new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+            Calendar datePrise = Calendar.getInstance();
+            datePrise.set(year, month, dayOfMonth, hourOfDay, minute, 0);
+            datePrise.set(Calendar.MILLISECOND, 0);
+
+            priseRepository.ajouter(new Prise(0, nomMedicament,
+                    datePrise.getTimeInMillis(), Prise.STATUT_PRISE));
+            adapter.notifyDataSetChanged();
+            majResume();
+            Toast.makeText(this, R.string.prise_ajoutee, Toast.LENGTH_SHORT).show();
+        }, calendrier.get(Calendar.HOUR_OF_DAY), calendrier.get(Calendar.MINUTE), true).show();
+    }
+
+    private void confirmerSuppression(Prise prise) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.supprimer_prise_titre)
+                .setMessage(getString(R.string.supprimer_prise_message,
+                        prise.getNomMedicament(), prise.getDateTexte(), prise.getHeureTexte()))
+                .setNegativeButton(R.string.annuler, null)
+                .setPositiveButton(R.string.supprimer, (dialog, which) -> {
+                    priseRepository.supprimer(prise.getId());
+                    adapter.notifyDataSetChanged();
+                    majResume();
+                    Toast.makeText(this, R.string.prise_supprimee, Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void trierParDate() {
+        Collections.sort(prises, (p1, p2) -> Long.compare(p2.getDateHeure(), p1.getDateHeure()));
+        adapter.notifyDataSetChanged();
+        Toast.makeText(this, R.string.tri_effectue, Toast.LENGTH_SHORT).show();
+    }
+
+    private void trierParNom() {
+        Collections.sort(prises, (p1, p2) -> {
+            int comparaison = p1.getNomMedicament().compareToIgnoreCase(p2.getNomMedicament());
+            if (comparaison == 0) {
+                return Long.compare(p2.getDateHeure(), p1.getDateHeure());
+            }
+            return comparaison;
+        });
+        adapter.notifyDataSetChanged();
+        Toast.makeText(this, R.string.tri_effectue, Toast.LENGTH_SHORT).show();
     }
 
     @Override
@@ -51,14 +161,13 @@ public class HistoriqueActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.action_tri_date) {
-            Toast.makeText(this, "Tri par date (démo)", Toast.LENGTH_SHORT).show();
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_tri_date) {
+            trierParDate();
             return true;
         }
-        if (id == R.id.action_tri_nom) {
-            Toast.makeText(this, "Tri par nom (démo)", Toast.LENGTH_SHORT).show();
+        if (item.getItemId() == R.id.action_tri_nom) {
+            trierParNom();
             return true;
         }
         return super.onOptionsItemSelected(item);
