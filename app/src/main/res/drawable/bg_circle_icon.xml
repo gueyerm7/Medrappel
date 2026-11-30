@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : bg_circle_icon.xml
+  Description  : Cercle clair derrière les icônes
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/primary_container" />
+</shape>

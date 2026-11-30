@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : ic_scan.xml
+  Description  : Icône ic_scan
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    >
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M3,5V3h4v2H5v2H3V5zM17,3h4v4h-2V5h-2V3zM3,15h2v2h2v2H3V15zM19,15h2v4h-4v-2h2V15zM6,11h12v2H6V11z" />
+</vector>

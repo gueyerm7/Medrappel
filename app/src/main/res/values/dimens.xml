@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : dimens.xml
+  Description  : Dimensions communes de l'application
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<resources>
+    <dimen name="espace_ecran">16dp</dimen>
+    <dimen name="rayon_carte">18dp</dimen>
+    <dimen name="icone_moyenne">44dp</dimen>
+</resources>

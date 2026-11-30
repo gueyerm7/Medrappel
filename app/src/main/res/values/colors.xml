@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : colors.xml
+  Description  : Palette de couleurs de l'application
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<resources>
+    <color name="primary">#0E6B54</color>
+    <color name="primary_dark">#084C3C</color>
+    <color name="primary_light">#14876A</color>
+    <color name="primary_container">#D6EFE5</color>
+    <color name="accent">#E8A33D</color>
+    <color name="accent_dark">#8A5A00</color>
+
+    <color name="background">#F4F9F7</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="stroke">#E2EEE9</color>
+
+    <color name="text_primary">#1B2B27</color>
+    <color name="text_secondary">#5D6F69</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <color name="danger">#B3261E</color>
+    <color name="danger_container">#FDECEA</color>
+    <color name="success">#0E6B54</color>
+    <color name="success_container">#E4F3EC</color>
+    <color name="warn_container">#FFF4DE</color>
+    <color name="white">#FFFFFF</color>
+</resources>

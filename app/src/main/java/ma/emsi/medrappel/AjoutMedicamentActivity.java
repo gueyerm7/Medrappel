@@ -1,0 +1,384 @@
+/*
+ * Projet       : MedRappel
+ * Fichier      : AjoutMedicamentActivity.java
+ * Description  : Écran d'ajout et de modification d'un médicament
+ * Responsable(s) :
+ *   - MOUHAMED GUEYE
+ *   - OUSSAMA NIGRO
+ *   - ASMA MGHIMIMI
+ *   - KHAOULA BENADDI
+ */
+package ma.emsi.medrappel;
+
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.RadioGroup;
+import android.widget.Spinner;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.Calendar;
+import java.util.Locale;
+
+import ma.emsi.medrappel.data.MedicamentRepository;
+import ma.emsi.medrappel.model.Medicament;
+
+public class AjoutMedicamentActivity extends AppCompatActivity {
+
+    public static final String EXTRA_ID = "extra_id";
+    public static final String EXTRA_MESSAGE = "extra_message";
+
+    private static final String STATE_NOM = "state_nom";
+    private static final String STATE_DOSAGE = "state_dosage";
+    private static final String STATE_QUANTITE = "state_quantite";
+    private static final String STATE_SEUIL = "state_seuil";
+    private static final String STATE_POSOLOGIE = "state_posologie";
+    private static final String STATE_CODE = "state_code";
+    private static final String STATE_FORME = "state_forme";
+    private static final String STATE_DATE = "state_date";
+    private static final String STATE_HEURE = "state_heure";
+    private static final String STATE_RAPPEL = "state_rappel";
+    private static final String STATE_MOMENT = "state_moment";
+
+    private MedicamentRepository repository;
+    private int idModification = -1;
+    private Medicament medicamentExistant;
+
+    private TextInputLayout tilNom;
+    private TextInputLayout tilDosage;
+    private TextInputLayout tilQuantite;
+    private TextInputLayout tilSeuil;
+    private TextInputEditText etNom;
+    private TextInputEditText etDosage;
+    private TextInputEditText etQuantite;
+    private TextInputEditText etSeuil;
+    private TextInputEditText etPosologie;
+    private TextInputEditText etCodeBarres;
+    private Spinner spinnerForme;
+    private MaterialButton btnDate;
+    private MaterialButton btnHeure;
+    private CheckBox checkRappel;
+    private RadioGroup radioMoment;
+
+    private String dateChoisie = "";
+    private String heureChoisie = "";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_ajout_medicament);
+
+        repository = MedicamentRepository.getInstance();
+        idModification = getIntent().getIntExtra(EXTRA_ID, -1);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        tilNom = findViewById(R.id.tilNom);
+        tilDosage = findViewById(R.id.tilDosage);
+        tilQuantite = findViewById(R.id.tilQuantite);
+        tilSeuil = findViewById(R.id.tilSeuil);
+        etNom = findViewById(R.id.etNom);
+        etDosage = findViewById(R.id.etDosage);
+        etQuantite = findViewById(R.id.etQuantite);
+        etSeuil = findViewById(R.id.etSeuil);
+        etPosologie = findViewById(R.id.etPosologie);
+        etCodeBarres = findViewById(R.id.etCodeBarres);
+        spinnerForme = findViewById(R.id.spinnerForme);
+        btnDate = findViewById(R.id.btnDate);
+        btnHeure = findViewById(R.id.btnHeure);
+        checkRappel = findViewById(R.id.checkRappel);
+        radioMoment = findViewById(R.id.radioMoment);
+
+        ArrayAdapter<CharSequence> adapterFormes = ArrayAdapter.createFromResource(
+                this, R.array.formes, android.R.layout.simple_spinner_item);
+        adapterFormes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerForme.setAdapter(adapterFormes);
+
+        btnDate.setOnClickListener(v -> choisirDate());
+        btnHeure.setOnClickListener(v -> choisirHeure());
+        findViewById(R.id.btnScanner).setOnClickListener(v -> simulerScan());
+        findViewById(R.id.btnEnregistrer).setOnClickListener(v -> enregistrer());
+        findViewById(R.id.btnAnnuler).setOnClickListener(v -> finish());
+
+        checkRappel.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            btnHeure.setEnabled(isChecked);
+            if (!isChecked) {
+                heureChoisie = "";
+                btnHeure.setText(R.string.heure_non_definie);
+            }
+        });
+
+        if (idModification != -1) {
+            chargerMedicament();
+        }
+
+        if (savedInstanceState != null) {
+            restaurerEtat(savedInstanceState);
+        }
+    }
+
+    /**
+     * Restaure les valeurs saisies après une rotation de l'écran
+     * (l'activité est détruite puis recréée par le système).
+     */
+    private void restaurerEtat(Bundle etat) {
+        etNom.setText(etat.getString(STATE_NOM, ""));
+        etDosage.setText(etat.getString(STATE_DOSAGE, ""));
+        etQuantite.setText(etat.getString(STATE_QUANTITE, ""));
+        etSeuil.setText(etat.getString(STATE_SEUIL, ""));
+        etPosologie.setText(etat.getString(STATE_POSOLOGIE, ""));
+        etCodeBarres.setText(etat.getString(STATE_CODE, ""));
+        spinnerForme.setSelection(etat.getInt(STATE_FORME, 0));
+
+        dateChoisie = etat.getString(STATE_DATE, "");
+        if (!dateChoisie.isEmpty()) {
+            btnDate.setText(dateChoisie);
+        }
+
+        heureChoisie = etat.getString(STATE_HEURE, "");
+        boolean rappel = etat.getBoolean(STATE_RAPPEL, false);
+        checkRappel.setChecked(rappel);
+        if (rappel && !heureChoisie.isEmpty()) {
+            btnHeure.setEnabled(true);
+            btnHeure.setText(heureChoisie);
+        }
+
+        int momentId = etat.getInt(STATE_MOMENT, R.id.radioMatin);
+        android.widget.RadioButton radio = findViewById(momentId);
+        if (radio != null) {
+            radio.setChecked(true);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_NOM, texte(etNom));
+        outState.putString(STATE_DOSAGE, texte(etDosage));
+        outState.putString(STATE_QUANTITE, texte(etQuantite));
+        outState.putString(STATE_SEUIL, texte(etSeuil));
+        outState.putString(STATE_POSOLOGIE, texte(etPosologie));
+        outState.putString(STATE_CODE, texte(etCodeBarres));
+        outState.putInt(STATE_FORME, spinnerForme.getSelectedItemPosition());
+        outState.putString(STATE_DATE, dateChoisie);
+        outState.putString(STATE_HEURE, heureChoisie);
+        outState.putBoolean(STATE_RAPPEL, checkRappel.isChecked());
+        outState.putInt(STATE_MOMENT, radioMoment.getCheckedRadioButtonId());
+    }
+
+    private void chargerMedicament() {
+        medicamentExistant = repository.getParId(idModification);
+        if (medicamentExistant == null) {
+            finish();
+            return;
+        }
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.modifier_titre);
+        }
+
+        etNom.setText(medicamentExistant.getNom());
+        etDosage.setText(medicamentExistant.getDosage());
+        etQuantite.setText(String.valueOf(medicamentExistant.getQuantite()));
+        etSeuil.setText(String.valueOf(medicamentExistant.getSeuilAlerte()));
+        etPosologie.setText(medicamentExistant.getPosologie());
+        etCodeBarres.setText(medicamentExistant.getCodeBarres());
+
+        ArrayAdapter adapter = (ArrayAdapter) spinnerForme.getAdapter();
+        int position = adapter.getPosition(medicamentExistant.getForme());
+        if (position >= 0) {
+            spinnerForme.setSelection(position);
+        }
+
+        dateChoisie = medicamentExistant.getDatePeremption();
+        if (dateChoisie != null && !dateChoisie.isEmpty()) {
+            btnDate.setText(dateChoisie);
+        }
+
+        if (medicamentExistant.isRappelActif()) {
+            checkRappel.setChecked(true);
+            btnHeure.setEnabled(true);
+            heureChoisie = medicamentExistant.getHeureRappel();
+            btnHeure.setText(heureChoisie);
+        }
+
+        if (getString(R.string.moment_midi).equals(medicamentExistant.getMoment())) {
+            ((android.widget.RadioButton) findViewById(R.id.radioMidi)).setChecked(true);
+        } else if (getString(R.string.moment_soir).equals(medicamentExistant.getMoment())) {
+            ((android.widget.RadioButton) findViewById(R.id.radioSoir)).setChecked(true);
+        }
+    }
+
+    private void choisirDate() {
+        Calendar calendrier = Calendar.getInstance();
+        new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+            dateChoisie = String.format(Locale.FRANCE, "%02d/%02d/%04d", dayOfMonth, month + 1, year);
+            btnDate.setText(dateChoisie);
+        }, calendrier.get(Calendar.YEAR), calendrier.get(Calendar.MONTH),
+                calendrier.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void choisirHeure() {
+        Calendar calendrier = Calendar.getInstance();
+        new TimePickerDialog(this, (view, hourOfDay, minute) -> {
+            heureChoisie = String.format(Locale.FRANCE, "%02d:%02d", hourOfDay, minute);
+            btnHeure.setText(heureChoisie);
+        }, calendrier.get(Calendar.HOUR_OF_DAY), calendrier.get(Calendar.MINUTE), true).show();
+    }
+
+    private void simulerScan() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.scan_titre)
+                .setMessage(R.string.scan_message)
+                .setItems(R.array.scan_demo, (dialog, which) -> {
+                    String[] noms = getResources().getStringArray(R.array.scan_noms);
+                    String[] dosages = getResources().getStringArray(R.array.scan_dosages);
+                    String[] codes = getResources().getStringArray(R.array.scan_codes);
+                    etNom.setText(noms[which]);
+                    etDosage.setText(dosages[which]);
+                    etCodeBarres.setText(codes[which]);
+                    Toast.makeText(this, R.string.scan_bouton, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.annuler, null)
+                .show();
+    }
+
+    private void enregistrer() {
+        tilNom.setError(null);
+        tilDosage.setError(null);
+        tilQuantite.setError(null);
+        tilSeuil.setError(null);
+
+        String nom = texte(etNom);
+        String dosage = texte(etDosage);
+        String quantiteTexte = texte(etQuantite);
+        String seuilTexte = texte(etSeuil);
+
+        boolean valide = true;
+
+        if (nom.isEmpty()) {
+            tilNom.setError(getString(R.string.erreur_nom));
+            valide = false;
+        }
+        if (dosage.isEmpty()) {
+            tilDosage.setError(getString(R.string.erreur_dosage));
+            valide = false;
+        }
+
+        int quantite = -1;
+        try {
+            quantite = Integer.parseInt(quantiteTexte);
+        } catch (NumberFormatException ignored) {
+        }
+        if (quantite <= 0) {
+            tilQuantite.setError(getString(R.string.erreur_quantite));
+            valide = false;
+        }
+
+        int seuil = 0;
+        if (!seuilTexte.isEmpty()) {
+            try {
+                seuil = Integer.parseInt(seuilTexte);
+            } catch (NumberFormatException ignored) {
+                seuil = -1;
+            }
+            if (seuil < 0) {
+                tilSeuil.setError(getString(R.string.erreur_seuil));
+                valide = false;
+            }
+        }
+
+        if (dateChoisie.isEmpty()) {
+            Toast.makeText(this, R.string.erreur_date, Toast.LENGTH_SHORT).show();
+            valide = false;
+        }
+
+        if (checkRappel.isChecked() && heureChoisie.isEmpty()) {
+            Toast.makeText(this, R.string.erreur_heure, Toast.LENGTH_SHORT).show();
+            valide = false;
+        }
+
+        if (!valide) {
+            Toast.makeText(this, R.string.erreur_formulaire, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Medicament medicament = (idModification == -1) ? new Medicament() : medicamentExistant;
+        medicament.setNom(nom);
+        medicament.setForme(spinnerForme.getSelectedItem().toString());
+        medicament.setDosage(dosage);
+        medicament.setQuantite(quantite);
+        medicament.setSeuilAlerte(seuil);
+        medicament.setDatePeremption(dateChoisie);
+        medicament.setHeureRappel(checkRappel.isChecked() ? heureChoisie : "");
+        medicament.setPosologie(texte(etPosologie));
+        medicament.setCodeBarres(texte(etCodeBarres));
+        medicament.setMoment(momentSelectionne());
+
+        String message;
+        if (idModification == -1) {
+            repository.ajouter(medicament);
+            message = getString(R.string.medicament_ajoute);
+        } else {
+            repository.modifier(medicament);
+            message = getString(R.string.medicament_modifie);
+        }
+
+        Intent resultat = new Intent();
+        resultat.putExtra(EXTRA_MESSAGE, message);
+        setResult(RESULT_OK, resultat);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
+    private String momentSelectionne() {
+        android.widget.RadioButton radioMidi = findViewById(R.id.radioMidi);
+        android.widget.RadioButton radioSoir = findViewById(R.id.radioSoir);
+        if (radioMidi.isChecked()) {
+            return getString(R.string.moment_midi);
+        }
+        if (radioSoir.isChecked()) {
+            return getString(R.string.moment_soir);
+        }
+        return getString(R.string.moment_matin);
+    }
+
+    private String texte(TextInputEditText champ) {
+        return champ.getText() == null ? "" : champ.getText().toString().trim();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_ajout, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_enregistrer) {
+            enregistrer();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_annuler) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+}

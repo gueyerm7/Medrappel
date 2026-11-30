@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : menu_historique.xml
+  Description  : Menu de tri de l'historique
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_tri_date"
+        android:title="@string/trier_par_date"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_tri_nom"
+        android:title="@string/trier_par_nom"
+        app:showAsAction="never" />
+</menu>

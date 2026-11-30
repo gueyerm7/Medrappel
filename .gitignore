@@ -1,0 +1,21 @@
+# Projet : MedRappel
+# Fichier : .gitignore
+# Description : Fichiers à ne pas publier sur le dépôt Git
+# Responsable(s) :
+#   - MOUHAMED GUEYE
+#   - OUSSAMA NIGRO
+#   - ASMA MGHIMIMI
+#   - KHAOULA BENADDI
+
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.hprof

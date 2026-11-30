@@ -1,0 +1,9 @@
+// Projet       : MedRappel
+// Fichier      : build.gradle (racine)
+// Description  : Configuration Gradle du projet Android
+// Responsable(s) :
+//   - MOUHAMED GUEYE
+//   - (membre du groupe a completer)
+plugins {
+    id 'com.android.application' version '9.4.1' apply false
+}

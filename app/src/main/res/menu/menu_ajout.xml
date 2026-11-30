@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Projet       : MedRappel
+  Fichier      : menu_ajout.xml
+  Description  : Menu de l'écran d'ajout / modification
+  Responsable(s) :
+    - MOUHAMED GUEYE
+    - OUSSAMA NIGRO
+    - ASMA MGHIMIMI
+    - KHAOULA BENADDI
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_enregistrer"
+        android:icon="@drawable/ic_check"
+        android:title="@string/enregistrer"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_annuler"
+        android:title="@string/annuler"
+        app:showAsAction="never" />
+</menu>

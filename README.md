@@ -1,0 +1,165 @@
+# MedRappel — Pharmeo
+
+Application Android de gestion d'une armoire à pharmacie et de rappels de prise de médicaments.
+
+Projet réalisé dans le cadre du **TP1 Android — 4IIR (EMSI)** : activités multiples, `ListView`
+avec adaptateur personnalisé, menus, dialogues et cycle de vie.
+
+---
+
+## Aperçu
+
+| Accueil | Ajout / modification | Détail |
+|---|---|---|
+| ![Accueil](screenshots/01-accueil.png) | ![Ajout](screenshots/03-ajout.png) | ![Détail](screenshots/04-detail.png) |
+
+| Historique des prises | Pharmacies | Menu d'options |
+|---|---|---|
+| ![Historique](screenshots/05-historique.png) | ![Pharmacies](screenshots/06-pharmacies.png) | ![Menu](screenshots/02-menu-options.png) |
+
+---
+
+## Fonctionnalités
+
+- **Armoire à pharmacie** : liste des médicaments (nom, forme, dosage, stock, péremption),
+  indicateur visuel de stock bas.
+- **Ajout / modification** d'un médicament : formulaire complet avec validation, `Spinner`
+  (forme galénique), `DatePickerDialog` (péremption), `TimePickerDialog` (rappel),
+  `RadioGroup` (moment de prise), `CheckBox` (rappel actif) et scan de code-barres simulé.
+- **Fiche détaillée** : toutes les informations du médicament, modification et suppression
+  (avec `AlertDialog` de confirmation).
+- **Historique des prises** : liste chronologique, statuts (prise / manquée / reportée),
+  ajout d'une prise (sélection du médicament puis date + heure), suppression par appui long,
+  tri par date ou par nom.
+- **Pharmacies à proximité** : liste de pharmacies, badge « de garde », ouverture de la carte
+  (`geo:`) et appel téléphonique (`tel:`).
+- **Menu contextuel** (appui long sur un médicament) et **menu d'options** (débordement de la
+  barre d'application) sur chaque écran.
+
+---
+
+## Correspondance avec les consignes du TP1
+
+| Consigne | Mise en œuvre |
+|---|---|
+| Projet « Empty Views Activity », Java, XML | `app/src/main/java/ma/emsi/medrappel`, layouts XML |
+| En-tête Projet / Fichier / Description / Responsable(s) | présent en tête de **chaque** fichier `.java` et `.xml` |
+| Widgets + au moins 2 `ViewGroup` | `LinearLayout`, `CoordinatorLayout`, `ScrollView`, `CardView`, `ConstraintLayout` (via Material) |
+| `ListView` + `ArrayAdapter` (données statiques) | `ListView` + adaptateurs `BaseAdapter` (`MedicamentAdapter`, `PriseAdapter`, `PharmacieAdapter`), données en mémoire |
+| Activités multiples + `Intent` explicites + passage de données | 5 activités, `putExtra` / `getIntExtra` (`EXTRA_ID`, `EXTRA_NOM`) |
+| `strings.xml`, `colors.xml`, `drawable`, `shape` | `res/values/*`, `res/drawable/bg_*.xml` (formes, dégradés, pastilles) |
+| Toolbar + OptionsMenu (≥ 2 actions) | `menu_accueil.xml`, `menu_ajout.xml`, `menu_detail.xml`, `menu_historique.xml`, `menu_pharmacie.xml` |
+| PopupMenu | appui long sur un élément de la liste (`menu_item_medicament.xml`) |
+| AlertDialog | confirmation de suppression, « À propos », choix du médicament, scan simulé |
+| DatePicker / TimePicker | date de péremption et heure de rappel, date/heure d'une prise |
+| Cycle de vie (`onStart`, `onResume`, `onPause`, `onStop`, `onDestroy`) | redéfinis et journalisés (`Log.d("CycleVie", …)`) dans `AccueilActivity` |
+| Test de la rotation | l'état du formulaire est sauvegardé/restauré via `onSaveInstanceState` |
+
+---
+
+## Structure du projet
+
+```
+MedRappel/
+├─ APK/
+│  └─ MedRappel-v1.0-debug.apk        APK installable (debug)
+├─ screenshots/                       captures d'écran de l'application
+├─ app/src/main/
+│  ├─ java/ma/emsi/medrappel/
+│  │  ├─ AccueilActivity.java
+│  │  ├─ AjoutMedicamentActivity.java
+│  │  ├─ DetailMedicamentActivity.java
+│  │  ├─ HistoriqueActivity.java
+│  │  ├─ PharmacieActivity.java
+│  │  ├─ adapter/                     MedicamentAdapter, PriseAdapter, PharmacieAdapter
+│  │  ├─ data/                        dépôts en mémoire (médicaments, prises, pharmacies)
+│  │  └─ model/                       Medicament, Prise, Pharmacie
+│  ├─ res/
+│  │  ├─ layout/                      5 écrans + 3 layouts d'élément de liste
+│  │  ├─ menu/                        6 menus
+│  │  ├─ drawable/                    icônes vectorielles + formes (`bg_*.xml`)
+│  │  └─ values/                      strings, colors, themes, dimens, arrays
+│  └─ AndroidManifest.xml
+├─ app/build.gradle
+├─ build.gradle
+└─ settings.gradle
+```
+
+---
+
+## Prérequis
+
+- **Android Studio** récent (AGP 9.4.1 / Gradle 9.6.0)
+- **JDK 17** (le JDK embarqué d'Android Studio convient)
+- **Android SDK Platform 37** (compilation) — l'application s'exécute à partir d'**Android 7.0 (API 24)**
+
+Configuration Gradle :
+
+| Paramètre | Valeur |
+|---|---|
+| `namespace` / `applicationId` | `ma.emsi.medrappel` |
+| `compileSdk` / `targetSdk` | 37 |
+| `minSdk` | 24 |
+| Java | 17 |
+
+---
+
+## Compiler et lancer
+
+### Avec Android Studio
+
+1. `File ▸ Open…` puis sélectionner le dossier **MedRappel**.
+2. Laisser Gradle synchroniser le projet.
+3. Brancher un appareil ou démarrer un émulateur, puis `Run ▸ Run 'app'`.
+
+### En ligne de commande
+
+```powershell
+# Windows (PowerShell)
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleDebug
+```
+
+L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Installation de l'APK fourni
+
+```bash
+adb install -r APK/MedRappel-v1.0-debug.apk
+```
+
+> Le fichier `local.properties` contient le chemin du SDK local : il est propre à chaque
+> machine et ne doit pas être publié (voir `.gitignore`).
+
+---
+
+## Données de démonstration
+
+Les données sont **statiques et conservées en mémoire** (aucune base de données pour ce TP) :
+
+- 5 médicaments : Doliprane, Amoxicilline, Vitamine D, Sirop Toux, Ventoline ;
+- 4 prises dans l'historique (une par statut) ;
+- 4 pharmacies autour de Casablanca.
+
+Les modifications (ajout, suppression, tri) sont donc perdues à la fermeture de l'application :
+la persistance (Room/SQLite) et les notifications de rappel constituent l'étape suivante du projet.
+
+---
+
+## Limites connues / étapes suivantes
+
+- Persistance locale (Room) et rappels programmés (`AlarmManager` / `WorkManager`).
+- Scan réel du code-barres (CameraX / ML Kit) — actuellement simulé par une boîte de dialogue.
+- Géolocalisation réelle des pharmacies (l'écran utilise des données de démonstration).
+- Tests instrumentés et thème sombre.
+
+---
+
+## Auteurs
+
+- **MOUHAMED GUEYE**
+- **OUSSAMA NIGRO**
+- **ASMA MGHIMIMI**
+- **KHAOULA BENADDI**
+
+Projet Android — 4IIR, EMSI.
