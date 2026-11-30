@@ -3,7 +3,9 @@
 // Description  : Configuration du module applicatif Android
 // Responsable(s) :
 //   - MOUHAMED GUEYE
-//   - (membre du groupe a completer)
+//   - OUSSAMA NIGRO
+//   - ASMA MGHIMIMI
+//   - KHAOULA BENADDI
 plugins {
     id 'com.android.application'
 }

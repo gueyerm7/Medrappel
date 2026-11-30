@@ -62,7 +62,7 @@ avec adaptateur personnalisé, menus, dialogues et cycle de vie.
 ```
 MedRappel/
 ├─ APK/
-│  └─ MedRappel-v1.0-debug.apk        APK installable (debug)
+│  └─ MedRappel-v1.0.apk               APK installable (variante debug)
 ├─ screenshots/                       captures d'écran de l'application
 ├─ app/src/main/
 │  ├─ java/ma/emsi/medrappel/
@@ -120,12 +120,14 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleDebug
 ```
 
-L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`.
+L'APK est généré dans `app/build/outputs/apk/debug/app-debug.apk`, puis copié sous le nom
+`APK/MedRappel-v1.0.apk` pour la livraison (variante *debug*, signée automatiquement, donc
+installable sans configuration supplémentaire).
 
 ### Installation de l'APK fourni
 
 ```bash
-adb install -r APK/MedRappel-v1.0-debug.apk
+adb install -r APK/MedRappel-v1.0.apk
 ```
 
 > Le fichier `local.properties` contient le chemin du SDK local : il est propre à chaque

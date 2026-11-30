@@ -3,7 +3,9 @@
 // Description  : Configuration Gradle du projet Android
 // Responsable(s) :
 //   - MOUHAMED GUEYE
-//   - (membre du groupe a completer)
+//   - OUSSAMA NIGRO
+//   - ASMA MGHIMIMI
+//   - KHAOULA BENADDI
 plugins {
     id 'com.android.application' version '9.4.1' apply false
 }

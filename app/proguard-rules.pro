@@ -3,4 +3,6 @@
 # Description  : Regles de minification (aucune regle specifique pour ce TP)
 # Responsable(s) :
 #   - MOUHAMED GUEYE
-#   - (membre du groupe a completer)
+#   - OUSSAMA NIGRO
+#   - ASMA MGHIMIMI
+#   - KHAOULA BENADDI
