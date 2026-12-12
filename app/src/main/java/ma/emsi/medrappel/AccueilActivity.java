@@ -28,6 +28,9 @@ import androidx.appcompat.widget.PopupMenu;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ma.emsi.medrappel.adapter.MedicamentAdapter;
 import ma.emsi.medrappel.data.MedicamentRepository;
 import ma.emsi.medrappel.model.Medicament;
@@ -39,6 +42,7 @@ public class AccueilActivity extends AppCompatActivity {
 
     private MedicamentRepository repository;
     private MedicamentAdapter adapter;
+    private final List<Medicament> medicaments = new ArrayList<>();
     private TextView tvResume;
     private ListView listMedicaments;
 
@@ -51,11 +55,11 @@ public class AccueilActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        repository = MedicamentRepository.getInstance();
+        repository = MedicamentRepository.getInstance(this);
         tvResume = findViewById(R.id.tvResume);
         listMedicaments = findViewById(R.id.listMedicaments);
 
-        adapter = new MedicamentAdapter(this, repository.getTous());
+        adapter = new MedicamentAdapter(this, medicaments);
         listMedicaments.setAdapter(adapter);
         listMedicaments.setEmptyView(findViewById(R.id.tvVide));
 
@@ -72,10 +76,19 @@ public class AccueilActivity extends AppCompatActivity {
     }
 
     private void rafraichir() {
-        adapter.notifyDataSetChanged();
-        tvResume.setText(getString(R.string.resume_armoire,
-                repository.getTous().size(),
-                repository.getNombreAlertesStock()));
+        repository.getTous(liste -> {
+            medicaments.clear();
+            medicaments.addAll(liste);
+            adapter.notifyDataSetChanged();
+
+            int alertes = 0;
+            for (Medicament medicament : medicaments) {
+                if (medicament.isStockBas()) {
+                    alertes++;
+                }
+            }
+            tvResume.setText(getString(R.string.resume_armoire, medicaments.size(), alertes));
+        });
     }
 
     private void ouvrirDetail(Medicament medicament) {
@@ -119,9 +132,10 @@ public class AccueilActivity extends AppCompatActivity {
                 .setMessage(getString(R.string.supprimer_message, medicament.getNom()))
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
-                    repository.supprimer(medicament.getId());
-                    rafraichir();
-                    Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
+                    repository.supprimer(medicament.getId(), () -> {
+                        rafraichir();
+                        Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
+                    });
                 })
                 .show();
     }

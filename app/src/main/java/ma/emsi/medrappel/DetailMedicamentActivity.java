@@ -52,7 +52,7 @@ public class DetailMedicamentActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail_medicament);
 
-        repository = MedicamentRepository.getInstance();
+        repository = MedicamentRepository.getInstance(this);
         medicamentId = getIntent().getIntExtra(EXTRA_ID, -1);
 
         if (medicamentId == -1) {
@@ -85,31 +85,33 @@ public class DetailMedicamentActivity extends AppCompatActivity {
     }
 
     private void charger() {
-        medicament = repository.getParId(medicamentId);
-        if (medicament == null) {
-            finish();
-            return;
-        }
+        repository.getParId(medicamentId, charge -> {
+            medicament = charge;
+            if (medicament == null) {
+                finish();
+                return;
+            }
 
-        tvNom.setText(medicament.getNom());
-        tvFormeDosage.setText(medicament.getForme() + " • " + medicament.getDosage());
-        tvStock.setText(getString(R.string.valeur_stock, medicament.getQuantite()));
-        tvSeuil.setText(getString(R.string.valeur_seuil, medicament.getSeuilAlerte()));
-        tvPeremption.setText(medicament.getDatePeremption());
-        tvRappel.setText(medicament.isRappelActif() ? medicament.getHeureRappel() : getString(R.string.rappel_aucun));
-        tvMoment.setText(medicament.getMoment());
-        tvPosologie.setText(medicament.getPosologie());
-        tvCode.setText(medicament.getCodeBarres());
+            tvNom.setText(medicament.getNom());
+            tvFormeDosage.setText(medicament.getForme() + " • " + medicament.getDosage());
+            tvStock.setText(getString(R.string.valeur_stock, medicament.getQuantite()));
+            tvSeuil.setText(getString(R.string.valeur_seuil, medicament.getSeuilAlerte()));
+            tvPeremption.setText(medicament.getDatePeremption());
+            tvRappel.setText(medicament.isRappelActif() ? medicament.getHeureRappel() : getString(R.string.rappel_aucun));
+            tvMoment.setText(medicament.getMoment());
+            tvPosologie.setText(medicament.getPosologie());
+            tvCode.setText(medicament.getCodeBarres());
 
-        if (medicament.isStockBas()) {
-            tvStockBadge.setText(R.string.stock_bas);
-            tvStockBadge.setBackgroundResource(R.drawable.bg_chip_low);
-            tvStockBadge.setTextColor(ContextCompat.getColor(this, R.color.danger));
-        } else {
-            tvStockBadge.setText(R.string.stock_ok);
-            tvStockBadge.setBackgroundResource(R.drawable.bg_chip_ok);
-            tvStockBadge.setTextColor(ContextCompat.getColor(this, R.color.success));
-        }
+            if (medicament.isStockBas()) {
+                tvStockBadge.setText(R.string.stock_bas);
+                tvStockBadge.setBackgroundResource(R.drawable.bg_chip_low);
+                tvStockBadge.setTextColor(ContextCompat.getColor(this, R.color.danger));
+            } else {
+                tvStockBadge.setText(R.string.stock_ok);
+                tvStockBadge.setBackgroundResource(R.drawable.bg_chip_ok);
+                tvStockBadge.setTextColor(ContextCompat.getColor(this, R.color.success));
+            }
+        });
     }
 
     private void modifier() {
@@ -119,14 +121,18 @@ public class DetailMedicamentActivity extends AppCompatActivity {
     }
 
     private void confirmerSuppression() {
+        if (medicament == null) {
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.supprimer_titre)
                 .setMessage(getString(R.string.supprimer_message, medicament.getNom()))
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
-                    repository.supprimer(medicamentId);
-                    Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
-                    finish();
+                    repository.supprimer(medicamentId, () -> {
+                        Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
+                        finish();
+                    });
                 })
                 .show();
     }

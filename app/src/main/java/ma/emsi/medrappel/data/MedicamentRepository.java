@@ -1,7 +1,7 @@
 /*
  * Projet       : MedRappel
  * Fichier      : MedicamentRepository.java
- * Description  : Dépôt en mémoire des médicaments (données statiques du TP1)
+ * Description  : Dépôt Room des médicaments (persistance locale, étape 3)
  * Responsable(s) :
  *   - MOUHAMED GUEYE
  *   - OUSSAMA NIGRO
@@ -10,85 +10,104 @@
  */
 package ma.emsi.medrappel.data;
 
-import java.util.ArrayList;
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import ma.emsi.medrappel.model.Medicament;
 
 /**
- * Pour ce premier TP, les données sont statiques et conservées en mémoire.
- * La base de données (Room/SQLite) sera intégrée dans une étape ultérieure.
+ * Les médicaments sont persistés dans une base Room (SQLite).
+ * Toutes les opérations ont lieu sur un thread d'arrière-plan ;
+ * les résultats sont rendus sur le thread principal via les callbacks.
  */
 public final class MedicamentRepository {
 
-    private static MedicamentRepository instance;
-
-    private final List<Medicament> medicaments = new ArrayList<>();
-    private int prochainId = 1;
-
-    private MedicamentRepository() {
-        ajouter(new Medicament(0, "Doliprane", "Comprimé", "500 mg", 12, 4,
-                "08/2027", "20:00", "1 comprimé matin et soir", "Matin", "3400930001234"));
-        ajouter(new Medicament(0, "Amoxicilline", "Comprimé", "1 g", 4, 5,
-                "02/2027", "08:00", "1 comprimé matin et soir", "Matin", "3400930005678"));
-        ajouter(new Medicament(0, "Vitamine D", "Gélule", "1000 UI", 20, 5,
-                "12/2026", "12:30", "1 gélule par jour", "Midi", "3400930009012"));
-        ajouter(new Medicament(0, "Sirop Toux", "Sirop", "150 ml", 1, 2,
-                "05/2027", "21:00", "1 cuillère le soir", "Soir", "3400930003456"));
-        ajouter(new Medicament(0, "Ventoline", "Spray", "100 µg", 2, 1,
-                "09/2027", "", "2 bouffées si nécessaire", "Midi", "3400930007890"));
+    public interface Callback<T> {
+        void onResult(T result);
     }
 
-    public static synchronized MedicamentRepository getInstance() {
+    private static MedicamentRepository instance;
+
+    private final MedicamentDao dao;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private MedicamentRepository(Context context) {
+        dao = AppDatabase.getInstance(context).medicamentDao();
+        // Premier lancement : insérer les médicaments de démonstration si la base est vide.
+        executor.execute(() -> {
+            if (dao.count() == 0) {
+                dao.insert(new Medicament(0, "Doliprane", "Comprimé", "500 mg", 12, 4,
+                        "08/2027", "20:00", "1 comprimé matin et soir", "Matin", "3400930001234"));
+                dao.insert(new Medicament(0, "Amoxicilline", "Comprimé", "1 g", 4, 5,
+                        "02/2027", "08:00", "1 comprimé matin et soir", "Matin", "3400930005678"));
+                dao.insert(new Medicament(0, "Vitamine D", "Gélule", "1000 UI", 20, 5,
+                        "12/2026", "12:30", "1 gélule par jour", "Midi", "3400930009012"));
+                dao.insert(new Medicament(0, "Sirop Toux", "Sirop", "150 ml", 1, 2,
+                        "05/2027", "21:00", "1 cuillère le soir", "Soir", "3400930003456"));
+                dao.insert(new Medicament(0, "Ventoline", "Spray", "100 µg", 2, 1,
+                        "09/2027", "", "2 bouffées si nécessaire", "Midi", "3400930007890"));
+            }
+        });
+    }
+
+    public static synchronized MedicamentRepository getInstance(Context context) {
         if (instance == null) {
-            instance = new MedicamentRepository();
+            instance = new MedicamentRepository(context.getApplicationContext());
         }
         return instance;
     }
 
-    public List<Medicament> getTous() {
-        return medicaments;
+    public void getTous(Callback<List<Medicament>> callback) {
+        executor.execute(() -> {
+            List<Medicament> liste = dao.getAll();
+            mainHandler.post(() -> callback.onResult(liste));
+        });
     }
 
-    public Medicament getParId(int id) {
-        for (Medicament medicament : medicaments) {
-            if (medicament.getId() == id) {
-                return medicament;
-            }
+    public void getParId(int id, Callback<Medicament> callback) {
+        executor.execute(() -> {
+            Medicament medicament = dao.getById(id);
+            mainHandler.post(() -> callback.onResult(medicament));
+        });
+    }
+
+    public void ajouter(Medicament medicament, Runnable onDone) {
+        executor.execute(() -> {
+            dao.insert(medicament);
+            postMain(onDone);
+        });
+    }
+
+    public void modifier(Medicament medicament, Runnable onDone) {
+        executor.execute(() -> {
+            dao.update(medicament);
+            postMain(onDone);
+        });
+    }
+
+    public void supprimer(int id, Runnable onDone) {
+        executor.execute(() -> {
+            dao.deleteById(id);
+            postMain(onDone);
+        });
+    }
+
+    public void getNombreAlertesStock(Callback<Integer> callback) {
+        executor.execute(() -> {
+            int total = dao.countAlertesStock();
+            mainHandler.post(() -> callback.onResult(total));
+        });
+    }
+
+    private void postMain(Runnable action) {
+        if (action != null) {
+            mainHandler.post(action);
         }
-        return null;
-    }
-
-    public void ajouter(Medicament medicament) {
-        medicament.setId(prochainId++);
-        medicaments.add(medicament);
-    }
-
-    public void modifier(Medicament medicament) {
-        for (int i = 0; i < medicaments.size(); i++) {
-            if (medicaments.get(i).getId() == medicament.getId()) {
-                medicaments.set(i, medicament);
-                return;
-            }
-        }
-    }
-
-    public void supprimer(int id) {
-        for (int i = 0; i < medicaments.size(); i++) {
-            if (medicaments.get(i).getId() == id) {
-                medicaments.remove(i);
-                return;
-            }
-        }
-    }
-
-    public int getNombreAlertesStock() {
-        int total = 0;
-        for (Medicament medicament : medicaments) {
-            if (medicament.isStockBas()) {
-                total++;
-            }
-        }
-        return total;
     }
 }

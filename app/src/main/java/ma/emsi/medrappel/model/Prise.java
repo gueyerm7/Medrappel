@@ -10,16 +10,21 @@
  */
 package ma.emsi.medrappel.model;
 
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+@Entity(tableName = "prises")
 public class Prise {
 
     public static final String STATUT_PRISE = "PRISE";
     public static final String STATUT_MANQUEE = "MANQUEE";
     public static final String STATUT_REPORTEE = "REPORTEE";
 
+    @PrimaryKey(autoGenerate = true)
     private int id;
     private String nomMedicament;
     private long dateHeure;

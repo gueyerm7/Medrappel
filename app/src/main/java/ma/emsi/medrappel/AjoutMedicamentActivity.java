@@ -57,6 +57,7 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
     private MedicamentRepository repository;
     private int idModification = -1;
     private Medicament medicamentExistant;
+    private boolean etatRestaure;
 
     private TextInputLayout tilNom;
     private TextInputLayout tilDosage;
@@ -82,7 +83,7 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ajout_medicament);
 
-        repository = MedicamentRepository.getInstance();
+        repository = MedicamentRepository.getInstance(this);
         idModification = getIntent().getIntExtra(EXTRA_ID, -1);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
@@ -124,11 +125,13 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
             }
         });
 
+        etatRestaure = savedInstanceState != null;
+
         if (idModification != -1) {
             chargerMedicament();
         }
 
-        if (savedInstanceState != null) {
+        if (etatRestaure) {
             restaurerEtat(savedInstanceState);
         }
     }
@@ -183,46 +186,53 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
     }
 
     private void chargerMedicament() {
-        medicamentExistant = repository.getParId(idModification);
-        if (medicamentExistant == null) {
-            finish();
-            return;
-        }
+        repository.getParId(idModification, charge -> {
+            medicamentExistant = charge;
+            if (medicamentExistant == null) {
+                finish();
+                return;
+            }
 
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(R.string.modifier_titre);
-        }
+            // Apres une rotation, l'etat restaure prime sur les valeurs chargees.
+            if (etatRestaure) {
+                return;
+            }
 
-        etNom.setText(medicamentExistant.getNom());
-        etDosage.setText(medicamentExistant.getDosage());
-        etQuantite.setText(String.valueOf(medicamentExistant.getQuantite()));
-        etSeuil.setText(String.valueOf(medicamentExistant.getSeuilAlerte()));
-        etPosologie.setText(medicamentExistant.getPosologie());
-        etCodeBarres.setText(medicamentExistant.getCodeBarres());
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setTitle(R.string.modifier_titre);
+            }
 
-        ArrayAdapter adapter = (ArrayAdapter) spinnerForme.getAdapter();
-        int position = adapter.getPosition(medicamentExistant.getForme());
-        if (position >= 0) {
-            spinnerForme.setSelection(position);
-        }
+            etNom.setText(medicamentExistant.getNom());
+            etDosage.setText(medicamentExistant.getDosage());
+            etQuantite.setText(String.valueOf(medicamentExistant.getQuantite()));
+            etSeuil.setText(String.valueOf(medicamentExistant.getSeuilAlerte()));
+            etPosologie.setText(medicamentExistant.getPosologie());
+            etCodeBarres.setText(medicamentExistant.getCodeBarres());
 
-        dateChoisie = medicamentExistant.getDatePeremption();
-        if (dateChoisie != null && !dateChoisie.isEmpty()) {
-            btnDate.setText(dateChoisie);
-        }
+            ArrayAdapter adapter = (ArrayAdapter) spinnerForme.getAdapter();
+            int position = adapter.getPosition(medicamentExistant.getForme());
+            if (position >= 0) {
+                spinnerForme.setSelection(position);
+            }
 
-        if (medicamentExistant.isRappelActif()) {
-            checkRappel.setChecked(true);
-            btnHeure.setEnabled(true);
-            heureChoisie = medicamentExistant.getHeureRappel();
-            btnHeure.setText(heureChoisie);
-        }
+            dateChoisie = medicamentExistant.getDatePeremption();
+            if (dateChoisie != null && !dateChoisie.isEmpty()) {
+                btnDate.setText(dateChoisie);
+            }
 
-        if (getString(R.string.moment_midi).equals(medicamentExistant.getMoment())) {
-            ((android.widget.RadioButton) findViewById(R.id.radioMidi)).setChecked(true);
-        } else if (getString(R.string.moment_soir).equals(medicamentExistant.getMoment())) {
-            ((android.widget.RadioButton) findViewById(R.id.radioSoir)).setChecked(true);
-        }
+            if (medicamentExistant.isRappelActif()) {
+                checkRappel.setChecked(true);
+                btnHeure.setEnabled(true);
+                heureChoisie = medicamentExistant.getHeureRappel();
+                btnHeure.setText(heureChoisie);
+            }
+
+            if (getString(R.string.moment_midi).equals(medicamentExistant.getMoment())) {
+                ((android.widget.RadioButton) findViewById(R.id.radioMidi)).setChecked(true);
+            } else if (getString(R.string.moment_soir).equals(medicamentExistant.getMoment())) {
+                ((android.widget.RadioButton) findViewById(R.id.radioSoir)).setChecked(true);
+            }
+        });
     }
 
     private void choisirDate() {
@@ -319,6 +329,11 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
             return;
         }
 
+        if (idModification != -1 && medicamentExistant == null) {
+            Toast.makeText(this, R.string.erreur_formulaire, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         Medicament medicament = (idModification == -1) ? new Medicament() : medicamentExistant;
         medicament.setNom(nom);
         medicament.setForme(spinnerForme.getSelectedItem().toString());
@@ -331,20 +346,23 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
         medicament.setCodeBarres(texte(etCodeBarres));
         medicament.setMoment(momentSelectionne());
 
-        String message;
-        if (idModification == -1) {
-            repository.ajouter(medicament);
-            message = getString(R.string.medicament_ajoute);
-        } else {
-            repository.modifier(medicament);
-            message = getString(R.string.medicament_modifie);
-        }
+        final String message = (idModification == -1)
+                ? getString(R.string.medicament_ajoute)
+                : getString(R.string.medicament_modifie);
 
-        Intent resultat = new Intent();
-        resultat.putExtra(EXTRA_MESSAGE, message);
-        setResult(RESULT_OK, resultat);
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-        finish();
+        Runnable termine = () -> {
+            Intent resultat = new Intent();
+            resultat.putExtra(EXTRA_MESSAGE, message);
+            setResult(RESULT_OK, resultat);
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+            finish();
+        };
+
+        if (idModification == -1) {
+            repository.ajouter(medicament, termine);
+        } else {
+            repository.modifier(medicament, termine);
+        }
     }
 
     private String momentSelectionne() {

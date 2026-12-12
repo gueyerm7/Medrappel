@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
@@ -42,7 +43,7 @@ public class HistoriqueActivity extends AppCompatActivity {
     private PriseRepository priseRepository;
     private MedicamentRepository medicamentRepository;
     private PriseAdapter adapter;
-    private List<Prise> prises;
+    private List<Prise> prises = new ArrayList<>();
     private TextView tvResume;
 
     @Override
@@ -54,9 +55,8 @@ public class HistoriqueActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
-        priseRepository = PriseRepository.getInstance();
-        medicamentRepository = MedicamentRepository.getInstance();
-        prises = priseRepository.getToutes();
+        priseRepository = PriseRepository.getInstance(this);
+        medicamentRepository = MedicamentRepository.getInstance(this);
         tvResume = findViewById(R.id.tvResume);
 
         ListView listPrises = findViewById(R.id.listPrises);
@@ -72,30 +72,40 @@ public class HistoriqueActivity extends AppCompatActivity {
         FloatingActionButton fab = findViewById(R.id.fabAjouter);
         fab.setOnClickListener(v -> ajouterPrise());
 
-        majResume();
+        chargerPrises();
     }
 
     private void majResume() {
         tvResume.setText(getString(R.string.historique_resume, prises.size()));
     }
 
+    private void chargerPrises() {
+        priseRepository.getToutes(liste -> {
+            prises.clear();
+            prises.addAll(liste);
+            adapter.notifyDataSetChanged();
+            majResume();
+        });
+    }
+
     private void ajouterPrise() {
-        List<Medicament> medicaments = medicamentRepository.getTous();
-        if (medicaments.isEmpty()) {
-            Toast.makeText(this, R.string.aucun_medicament_pour_prise, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        medicamentRepository.getTous(medicaments -> {
+            if (medicaments.isEmpty()) {
+                Toast.makeText(this, R.string.aucun_medicament_pour_prise, Toast.LENGTH_SHORT).show();
+                return;
+            }
 
-        final String[] noms = new String[medicaments.size()];
-        for (int i = 0; i < medicaments.size(); i++) {
-            noms[i] = medicaments.get(i).getNom();
-        }
+            final String[] noms = new String[medicaments.size()];
+            for (int i = 0; i < medicaments.size(); i++) {
+                noms[i] = medicaments.get(i).getNom();
+            }
 
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.choisir_medicament)
-                .setItems(noms, (dialog, which) -> choisirDate(noms[which]))
-                .setNegativeButton(R.string.annuler, null)
-                .show();
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.choisir_medicament)
+                    .setItems(noms, (dialog, which) -> choisirDate(noms[which]))
+                    .setNegativeButton(R.string.annuler, null)
+                    .show();
+        });
     }
 
     private void choisirDate(String nomMedicament) {
@@ -114,10 +124,10 @@ public class HistoriqueActivity extends AppCompatActivity {
             datePrise.set(Calendar.MILLISECOND, 0);
 
             priseRepository.ajouter(new Prise(0, nomMedicament,
-                    datePrise.getTimeInMillis(), Prise.STATUT_PRISE));
-            adapter.notifyDataSetChanged();
-            majResume();
-            Toast.makeText(this, R.string.prise_ajoutee, Toast.LENGTH_SHORT).show();
+                    datePrise.getTimeInMillis(), Prise.STATUT_PRISE), () -> {
+                chargerPrises();
+                Toast.makeText(this, R.string.prise_ajoutee, Toast.LENGTH_SHORT).show();
+            });
         }, calendrier.get(Calendar.HOUR_OF_DAY), calendrier.get(Calendar.MINUTE), true).show();
     }
 
@@ -128,10 +138,10 @@ public class HistoriqueActivity extends AppCompatActivity {
                         prise.getNomMedicament(), prise.getDateTexte(), prise.getHeureTexte()))
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
-                    priseRepository.supprimer(prise.getId());
-                    adapter.notifyDataSetChanged();
-                    majResume();
-                    Toast.makeText(this, R.string.prise_supprimee, Toast.LENGTH_SHORT).show();
+                    priseRepository.supprimer(prise.getId(), () -> {
+                        chargerPrises();
+                        Toast.makeText(this, R.string.prise_supprimee, Toast.LENGTH_SHORT).show();
+                    });
                 })
                 .show();
     }

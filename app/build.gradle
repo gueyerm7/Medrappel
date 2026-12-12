@@ -40,4 +40,8 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'com.google.android.material:material:1.14.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+
+    // Persistance locale (etape 3) : Room sur SQLite
+    implementation 'androidx.room:room-runtime:2.8.0'
+    annotationProcessor 'androidx.room:room-compiler:2.8.0'
 }
