@@ -47,8 +47,8 @@
     <string name="ajout_titre">Ajouter un médicament</string>
     <string name="modifier_titre">Modifier le médicament</string>
     <string name="scan_bouton">Scanner le code-barres</string>
-    <string name="scan_titre">Scan simulé</string>
-    <string name="scan_message">La caméra sera intégrée dans une prochaine étape du projet.\nChoisissez un code de démonstration :</string>
+    <string name="scan_titre">Code de démonstration</string>
+    <string name="scan_message">Caméra refusée ou indisponible.\nChoisissez un code de démonstration :</string>
     <string name="champ_nom">Nom du médicament</string>
     <string name="champ_dosage">Dosage (ex. 500 mg)</string>
     <string name="champ_quantite">Quantité en stock</string>
@@ -114,7 +114,19 @@
     <string name="appeler">Appeler</string>
     <string name="aucune_app_carte">Aucune application de carte trouvée</string>
     <string name="aucune_app_tel">Aucune application de téléphone trouvée</string>
-    <string name="pharmacie_info">Résultats de démonstration. La géolocalisation sera intégrée dans une prochaine étape.</string>
+    <string name="pharmacie_info">Pharmacies réelles autour de votre position (OpenStreetMap). Liste de démonstration si la localisation ou le réseau n’est pas disponible.</string>
+
+    <!-- Étape 4 : notifications, scan réel, géolocalisation et REST -->
+    <string name="canal_rappels">Rappels de prise</string>
+    <string name="rappel_notif_titre">Rappel de prise</string>
+    <string name="rappel_notif_texte">Pensez à prendre : %1$s</string>
+    <string name="scan_permission_refusee">Caméra refusée : scan simulé utilisé</string>
+    <string name="scan_code_lu">Code-barres lu : %1$s</string>
+    <string name="scan_instruction">Pointez le code-barres du médicament</string>
+    <string name="pharmacies_trouvees">%1$d pharmacie(s) trouvée(s) autour de vous</string>
+    <string name="aucune_pharmacie_trouvee">Aucune pharmacie trouvée autour de vous</string>
+    <string name="erreur_reseau_pharmacies">Réseau indisponible : liste de démonstration conservée</string>
+    <string name="position_non_disponible">Position indisponible</string>
 
     <!-- Descriptions de contenu -->
     <string name="cd_medicament">Médicament</string>

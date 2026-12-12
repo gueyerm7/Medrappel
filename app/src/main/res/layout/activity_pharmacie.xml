@@ -72,6 +72,16 @@
         android:textColor="@color/text_secondary"
         android:textSize="11sp" />
 
+    <ProgressBar
+        android:id="@+id/progressPharmacies"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:visibility="gone" />
+
     <ListView
         android:id="@+id/listPharmacies"
         android:layout_width="match_parent"

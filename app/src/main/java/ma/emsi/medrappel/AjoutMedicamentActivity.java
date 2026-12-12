@@ -12,7 +12,9 @@ package ma.emsi.medrappel;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -25,6 +27,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -36,11 +40,15 @@ import java.util.Locale;
 
 import ma.emsi.medrappel.data.MedicamentRepository;
 import ma.emsi.medrappel.model.Medicament;
+import ma.emsi.medrappel.notif.RappelScheduler;
 
 public class AjoutMedicamentActivity extends AppCompatActivity {
 
     public static final String EXTRA_ID = "extra_id";
     public static final String EXTRA_MESSAGE = "extra_message";
+
+    private static final int REQUEST_SCAN = 202;
+    private static final int REQUEST_SCAN_PERMISSION = 203;
 
     private static final String STATE_NOM = "state_nom";
     private static final String STATE_DOSAGE = "state_dosage";
@@ -113,7 +121,7 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
 
         btnDate.setOnClickListener(v -> choisirDate());
         btnHeure.setOnClickListener(v -> choisirHeure());
-        findViewById(R.id.btnScanner).setOnClickListener(v -> simulerScan());
+        findViewById(R.id.btnScanner).setOnClickListener(v -> lancerScan());
         findViewById(R.id.btnEnregistrer).setOnClickListener(v -> enregistrer());
         findViewById(R.id.btnAnnuler).setOnClickListener(v -> finish());
 
@@ -252,6 +260,50 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
         }, calendrier.get(Calendar.HOUR_OF_DAY), calendrier.get(Calendar.MINUTE), true).show();
     }
 
+    private void lancerScan() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            demarrerScan();
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.CAMERA}, REQUEST_SCAN_PERMISSION);
+        }
+    }
+
+    private void demarrerScan() {
+        startActivityForResult(new Intent(this, ScanActivity.class), REQUEST_SCAN);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_SCAN_PERMISSION) {
+            boolean accordee = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (accordee) {
+                demarrerScan();
+            } else {
+                Toast.makeText(this, R.string.scan_permission_refusee, Toast.LENGTH_SHORT).show();
+                simulerScan();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SCAN && resultCode == RESULT_OK && data != null) {
+            String code = data.getStringExtra(ScanActivity.EXTRA_CODE_BARRES);
+            if (code != null && !code.isEmpty()) {
+                etCodeBarres.setText(code);
+                Toast.makeText(this, getString(R.string.scan_code_lu, code),
+                        Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
     private void simulerScan() {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.scan_titre)
@@ -359,9 +411,24 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
         };
 
         if (idModification == -1) {
-            repository.ajouter(medicament, termine);
+            repository.ajouter(medicament, idGenere -> {
+                medicament.setId(idGenere.intValue());
+                appliquerRappel(medicament);
+                termine.run();
+            });
         } else {
-            repository.modifier(medicament, termine);
+            repository.modifier(medicament, () -> {
+                appliquerRappel(medicament);
+                termine.run();
+            });
+        }
+    }
+
+    private void appliquerRappel(Medicament medicament) {
+        if (medicament.isRappelActif()) {
+            RappelScheduler.planifier(this, medicament);
+        } else {
+            RappelScheduler.annuler(this, medicament.getId());
         }
     }
 

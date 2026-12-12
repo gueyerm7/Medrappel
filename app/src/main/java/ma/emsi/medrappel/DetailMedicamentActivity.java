@@ -26,6 +26,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import ma.emsi.medrappel.data.MedicamentRepository;
 import ma.emsi.medrappel.model.Medicament;
+import ma.emsi.medrappel.notif.RappelScheduler;
 
 public class DetailMedicamentActivity extends AppCompatActivity {
 
@@ -130,6 +131,7 @@ public class DetailMedicamentActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
                     repository.supprimer(medicamentId, () -> {
+                        RappelScheduler.annuler(this, medicamentId);
                         Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
                         finish();
                     });

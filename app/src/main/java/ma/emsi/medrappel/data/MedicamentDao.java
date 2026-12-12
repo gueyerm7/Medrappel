@@ -29,7 +29,7 @@ public interface MedicamentDao {
     Medicament getById(int id);
 
     @Insert
-    void insert(Medicament medicament);
+    long insert(Medicament medicament);
 
     @Update
     void update(Medicament medicament);

@@ -19,6 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import ma.emsi.medrappel.model.Medicament;
+import ma.emsi.medrappel.notif.RappelScheduler;
 
 /**
  * Les médicaments sont persistés dans une base Room (SQLite).
@@ -33,25 +34,33 @@ public final class MedicamentRepository {
 
     private static MedicamentRepository instance;
 
+    private final Context appContext;
     private final MedicamentDao dao;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private MedicamentRepository(Context context) {
-        dao = AppDatabase.getInstance(context).medicamentDao();
+        appContext = context.getApplicationContext();
+        dao = AppDatabase.getInstance(appContext).medicamentDao();
         // Premier lancement : insérer les médicaments de démonstration si la base est vide.
         executor.execute(() -> {
             if (dao.count() == 0) {
-                dao.insert(new Medicament(0, "Doliprane", "Comprimé", "500 mg", 12, 4,
-                        "08/2027", "20:00", "1 comprimé matin et soir", "Matin", "3400930001234"));
-                dao.insert(new Medicament(0, "Amoxicilline", "Comprimé", "1 g", 4, 5,
-                        "02/2027", "08:00", "1 comprimé matin et soir", "Matin", "3400930005678"));
-                dao.insert(new Medicament(0, "Vitamine D", "Gélule", "1000 UI", 20, 5,
-                        "12/2026", "12:30", "1 gélule par jour", "Midi", "3400930009012"));
-                dao.insert(new Medicament(0, "Sirop Toux", "Sirop", "150 ml", 1, 2,
-                        "05/2027", "21:00", "1 cuillère le soir", "Soir", "3400930003456"));
-                dao.insert(new Medicament(0, "Ventoline", "Spray", "100 µg", 2, 1,
-                        "09/2027", "", "2 bouffées si nécessaire", "Midi", "3400930007890"));
+                Medicament[] demo = {
+                        new Medicament(0, "Doliprane", "Comprimé", "500 mg", 12, 4,
+                                "08/2027", "20:00", "1 comprimé matin et soir", "Matin", "3400930001234"),
+                        new Medicament(0, "Amoxicilline", "Comprimé", "1 g", 4, 5,
+                                "02/2027", "08:00", "1 comprimé matin et soir", "Matin", "3400930005678"),
+                        new Medicament(0, "Vitamine D", "Gélule", "1000 UI", 20, 5,
+                                "12/2026", "12:30", "1 gélule par jour", "Midi", "3400930009012"),
+                        new Medicament(0, "Sirop Toux", "Sirop", "150 ml", 1, 2,
+                                "05/2027", "21:00", "1 cuillère le soir", "Soir", "3400930003456"),
+                        new Medicament(0, "Ventoline", "Spray", "100 µg", 2, 1,
+                                "09/2027", "", "2 bouffées si nécessaire", "Midi", "3400930007890")
+                };
+                for (Medicament medicament : demo) {
+                    medicament.setId((int) dao.insert(medicament));
+                    RappelScheduler.planifier(appContext, medicament);
+                }
             }
         });
     }
@@ -81,6 +90,14 @@ public final class MedicamentRepository {
         executor.execute(() -> {
             dao.insert(medicament);
             postMain(onDone);
+        });
+    }
+
+    public void ajouter(Medicament medicament, Callback<Long> callback) {
+        executor.execute(() -> {
+            long idGenere = dao.insert(medicament);
+            medicament.setId((int) idGenere);
+            mainHandler.post(() -> callback.onResult(idGenere));
         });
     }
 

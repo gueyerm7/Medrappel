@@ -25,7 +25,7 @@ public interface PriseDao {
     List<Prise> getAll();
 
     @Insert
-    void insert(Prise prise);
+    long insert(Prise prise);
 
     @Query("DELETE FROM prises WHERE id = :id")
     void deleteById(int id);

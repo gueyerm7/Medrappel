@@ -10,7 +10,10 @@
  */
 package ma.emsi.medrappel;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -24,6 +27,8 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -34,11 +39,13 @@ import java.util.List;
 import ma.emsi.medrappel.adapter.MedicamentAdapter;
 import ma.emsi.medrappel.data.MedicamentRepository;
 import ma.emsi.medrappel.model.Medicament;
+import ma.emsi.medrappel.notif.RappelScheduler;
 
 public class AccueilActivity extends AppCompatActivity {
 
     private static final String TAG = "CycleVie";
     private static final int REQUEST_AJOUT = 101;
+    private static final int REQUEST_NOTIF = 301;
 
     private MedicamentRepository repository;
     private MedicamentAdapter adapter;
@@ -56,6 +63,15 @@ public class AccueilActivity extends AppCompatActivity {
         setSupportActionBar(toolbar);
 
         repository = MedicamentRepository.getInstance(this);
+
+        RappelScheduler.creerCanal(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this,
+                        Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIF);
+        }
         tvResume = findViewById(R.id.tvResume);
         listMedicaments = findViewById(R.id.listMedicaments);
 
@@ -133,6 +149,7 @@ public class AccueilActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
                     repository.supprimer(medicament.getId(), () -> {
+                        RappelScheduler.annuler(this, medicament.getId());
                         rafraichir();
                         Toast.makeText(this, R.string.medicament_supprime, Toast.LENGTH_SHORT).show();
                     });

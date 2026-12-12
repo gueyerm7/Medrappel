@@ -18,6 +18,8 @@ public class Pharmacie {
     private String distance;
     private boolean deGarde;
     private String telephone;
+    private double latitude;
+    private double longitude;
 
     public Pharmacie() {
     }
@@ -78,5 +80,21 @@ public class Pharmacie {
 
     public void setTelephone(String telephone) {
         this.telephone = telephone;
+    }
+
+    public double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
+    public double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(double longitude) {
+        this.longitude = longitude;
     }
 }
