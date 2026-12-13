@@ -41,6 +41,7 @@ import java.util.Locale;
 import ma.emsi.medrappel.data.MedicamentRepository;
 import ma.emsi.medrappel.model.Medicament;
 import ma.emsi.medrappel.notif.RappelScheduler;
+import ma.emsi.medrappel.util.ValidationMedicament;
 
 public class AjoutMedicamentActivity extends AppCompatActivity {
 
@@ -343,31 +344,36 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
             valide = false;
         }
 
+        Integer quantiteParsed = ValidationMedicament.parserQuantite(quantiteTexte);
         int quantite = -1;
-        try {
-            quantite = Integer.parseInt(quantiteTexte);
-        } catch (NumberFormatException ignored) {
-        }
-        if (quantite <= 0) {
+        if (quantiteParsed == null) {
             tilQuantite.setError(getString(R.string.erreur_quantite));
             valide = false;
+        } else {
+            quantite = quantiteParsed;
         }
 
-        int seuil = 0;
-        if (!seuilTexte.isEmpty()) {
-            try {
-                seuil = Integer.parseInt(seuilTexte);
-            } catch (NumberFormatException ignored) {
-                seuil = -1;
-            }
-            if (seuil < 0) {
-                tilSeuil.setError(getString(R.string.erreur_seuil));
-                valide = false;
-            }
+        Integer seuilParsed = ValidationMedicament.parserSeuil(seuilTexte);
+        int seuil = -1;
+        if (seuilParsed == null) {
+            tilSeuil.setError(getString(R.string.erreur_seuil));
+            valide = false;
+        } else {
+            seuil = seuilParsed;
+        }
+
+        String codeBarres = texte(etCodeBarres);
+        etCodeBarres.setError(null);
+        if (!ValidationMedicament.codeBarresValide(codeBarres)) {
+            etCodeBarres.setError(getString(R.string.erreur_code_barres));
+            valide = false;
         }
 
         if (dateChoisie.isEmpty()) {
             Toast.makeText(this, R.string.erreur_date, Toast.LENGTH_SHORT).show();
+            valide = false;
+        } else if (!ValidationMedicament.datePeremptionValide(dateChoisie)) {
+            Toast.makeText(this, R.string.erreur_date_passee, Toast.LENGTH_SHORT).show();
             valide = false;
         }
 

@@ -70,6 +70,8 @@
     <string name="erreur_date">Veuillez choisir une date de péremption</string>
     <string name="erreur_heure">Veuillez choisir une heure de rappel</string>
     <string name="erreur_formulaire">Vérifiez les champs signalés</string>
+    <string name="erreur_code_barres">Code-barres invalide (8 à 14 chiffres)</string>
+    <string name="erreur_date_passee">La date de péremption est déjà passée</string>
     <string name="date_non_definie">Date</string>
     <string name="heure_non_definie">Heure</string>
     <string name="info_requis">Les champs nom, dosage, quantité et date sont obligatoires.</string>

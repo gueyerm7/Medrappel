@@ -75,6 +75,16 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <ProgressBar
+            android:id="@+id/progressAccueil"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="16dp"
+            android:visibility="gone" />
+
         <ListView
             android:id="@+id/listMedicaments"
             android:layout_width="match_parent"

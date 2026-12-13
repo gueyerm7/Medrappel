@@ -20,6 +20,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -52,6 +53,7 @@ public class AccueilActivity extends AppCompatActivity {
     private final List<Medicament> medicaments = new ArrayList<>();
     private TextView tvResume;
     private ListView listMedicaments;
+    private ProgressBar progress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +76,7 @@ public class AccueilActivity extends AppCompatActivity {
         }
         tvResume = findViewById(R.id.tvResume);
         listMedicaments = findViewById(R.id.listMedicaments);
+        progress = findViewById(R.id.progressAccueil);
 
         adapter = new MedicamentAdapter(this, medicaments);
         listMedicaments.setAdapter(adapter);
@@ -92,7 +95,9 @@ public class AccueilActivity extends AppCompatActivity {
     }
 
     private void rafraichir() {
+        progress.setVisibility(View.VISIBLE);
         repository.getTous(liste -> {
+            progress.setVisibility(View.GONE);
             medicaments.clear();
             medicaments.addAll(liste);
             adapter.notifyDataSetChanged();

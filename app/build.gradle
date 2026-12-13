@@ -10,6 +10,13 @@ plugins {
     id 'com.android.application'
 }
 
+// Configuration de signature release : lue depuis key.properties (local, non versionne)
+def keystoreProperties = rootProject.file("key.properties")
+def keystorePropertiesValues = new Properties()
+if (keystoreProperties.exists()) {
+    keystorePropertiesValues.load(new FileInputStream(keystoreProperties))
+}
+
 android {
     namespace 'ma.emsi.medrappel'
     compileSdk 37
@@ -22,8 +29,20 @@ android {
         versionName "1.0"
     }
 
+    signingConfigs {
+        release {
+            if (keystoreProperties.exists()) {
+                storeFile file(keystorePropertiesValues["storeFile"])
+                storePassword keystorePropertiesValues["storePassword"]
+                keyAlias keystorePropertiesValues["keyAlias"]
+                keyPassword keystorePropertiesValues["keyPassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -52,4 +71,7 @@ dependencies {
     implementation 'androidx.camera:camera-view:1.4.2'
     implementation 'com.google.mlkit:barcode-scanning:17.3.0'
     implementation 'com.google.android.gms:play-services-location:21.3.0'
+
+    // Tests unitaires locaux (etape 5)
+    testImplementation 'junit:junit:4.13.2'
 }
