@@ -18,13 +18,14 @@ installable remis à chaque étape. Le planning prévisionnel est celui du dossi
 | **1. Conception** | Analyse, UML, maquettes, architecture, modèle de données | `docs/conception/` | ✅ livré |
 | **2. Interface & navigation** | Écrans, layouts, listes/adaptateurs, menus, dialogues | [`APK/MedRappel-etape2.apk`](APK/MedRappel-etape2.apk) + commit dédié | ✅ livré |
 | Suite TP1 | Activités, Intents explicites, passage de données, cycle de vie | [`APK/MedRappel-v1.0.apk`](APK/MedRappel-v1.0.apk) | ✅ livré |
-| 3. Persistance & CRUD | Room/SQLite, entités, CRUD complet | APK intermédiaire | ⛔ à venir — les données sont en mémoire dans ce TP1 |
-| 4. Fonctionnalités natives & réseau | Caméra, géolocalisation, API REST/JSON, BroadcastReceiver | APK intermédiaire | ⛔ à venir — scan et carte simulés |
-| 5. Finalisation | Multithreading, ProgressBar, tests, permissions, démo | APK final + soutenance | ⛔ à venir |
+| 3. Persistance & CRUD | Room/SQLite, entités, CRUD complet | [`APK/MedRappel-etape3.apk`](APK/MedRappel-etape3.apk) + commit `dc0f430` | ✅ livré |
+| 4. Fonctionnalités natives & réseau | Caméra, géolocalisation, API REST/JSON, BroadcastReceiver | [`APK/MedRappel-etape4.apk`](APK/MedRappel-etape4.apk) + commit `5b71625` | ✅ livré |
+| 5. Finalisation | Multithreading, ProgressBar, tests, permissions, démo | [`APK/MedRappel-v1.0-release.apk`](APK/MedRappel-v1.0-release.apk) + commit `f203da4` | ✅ livré |
 
-> Les étapes 3 à 5 sont des objectifs documentés, **pas du code présent dans ce dépôt**.
 > L'APK intermédiaire de l'étape 2 ne contient que les interfaces et une navigation minimale ;
-> l'APK `MedRappel-v1.0.apk` contient l'application TP1 complète.
+> l'APK `MedRappel-v1.0.apk` contient l'application TP1 complète ; l'APK
+> `MedRappel-v1.0-release.apk` contient le projet complet (Room, notifications quotidiennes,
+> scan réel, géolocalisation, API REST, validations et tests) en variante **release signée**.
 
 ---
 
@@ -173,17 +174,28 @@ Les données sont **statiques et conservées en mémoire** (aucune base de donn�
 - 4 prises dans l'historique (une par statut) ;
 - 4 pharmacies autour de Casablanca.
 
-Les modifications (ajout, suppression, tri) sont donc perdues à la fermeture de l'application :
-la persistance (Room/SQLite) et les notifications de rappel constituent l'étape suivante du projet.
+Les médicaments et les prises sont **persistés dans une base Room locale** (`medrappel.db`) :
+au premier lancement, 5 médicaments de démonstration et 4 prises sont insérés si la base est
+vide. Les pharmacies de démonstration restent en secours hors ligne ; en ligne, l'écran
+Pharmacies affiche de vrais résultats OpenStreetMap autour de la position courante.
+
+Les modifications (ajout, modification, suppression, tri) sont donc **conservées après la
+fermeture de l'application**, y compris après un redémarrage de l'appareil.
 
 ---
 
-## Limites connues / étapes suivantes
+## État du projet / limites connues
 
-- Persistance locale (Room) et rappels programmés (`AlarmManager` / `WorkManager`).
-- Scan réel du code-barres (CameraX / ML Kit) — actuellement simulé par une boîte de dialogue.
-- Géolocalisation réelle des pharmacies (l'écran utilise des données de démonstration).
-- Tests instrumentés et thème sombre.
+Étapes 1 à 5 livrées et testées (Room, notifications quotidiennes reprogrammées après chaque
+déclenchement et après redémarrage, scan réel CameraX/ML Kit avec repli simulation,
+géolocalisation + API REST Nominatim avec repli démonstration hors ligne, validations
+renforcées couvertes par 10 tests unitaires JUnit, APK release signé).
+
+Limites restantes :
+
+- Le décodage d'un vrai code-barres doit être validé sur un téléphone réel (preview vérifiée
+  sur émulateur avec caméra virtuelle).
+- Thème sombre et tests instrumentés Espresso : non implémentés.
 
 ---
 

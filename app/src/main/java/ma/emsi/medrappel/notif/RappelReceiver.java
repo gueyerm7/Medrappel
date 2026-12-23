@@ -18,8 +18,13 @@ import android.content.Intent;
 
 import androidx.core.app.NotificationCompat;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import ma.emsi.medrappel.AccueilActivity;
 import ma.emsi.medrappel.R;
+import ma.emsi.medrappel.data.AppDatabase;
+import ma.emsi.medrappel.model.Medicament;
 
 public class RappelReceiver extends BroadcastReceiver {
 
@@ -54,5 +59,30 @@ public class RappelReceiver extends BroadcastReceiver {
         if (manager != null) {
             manager.notify(medicamentId, builder.build());
         }
+
+        reprogrammerLendemain(context, medicamentId);
+    }
+
+    /**
+     * L'alarme est ponctuelle : apres le declenchement, on recharge le medicament
+     * depuis Room (hors thread principal) et on replanifie.
+     * RappelScheduler calcule alors la prochaine occurrence (lendemain si l'heure est passee).
+     */
+    private void reprogrammerLendemain(Context context, int medicamentId) {
+        Context appContext = context.getApplicationContext();
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                Medicament medicament =
+                        AppDatabase.getInstance(appContext).medicamentDao().getById(medicamentId);
+                if (medicament != null && medicament.isRappelActif()) {
+                    RappelScheduler.planifier(appContext, medicament);
+                }
+            } catch (RuntimeException ignored) {
+                // La notification est deja affichee : la reprogrammation ne doit pas echouer.
+            } finally {
+                executor.shutdown();
+            }
+        });
     }
 }
