@@ -86,6 +86,27 @@ public final class MedicamentRepository {
         });
     }
 
+    public void getParCodeBarres(String code, Callback<Medicament> callback) {
+        executor.execute(() -> {
+            Medicament medicament = dao.getByCodeBarres(code);
+            mainHandler.post(() -> callback.onResult(medicament));
+        });
+    }
+
+    public void decrementerStock(int id, Callback<Integer> callback) {
+        executor.execute(() -> {
+            int lignes = dao.decrementerStock(id);
+            mainHandler.post(() -> callback.onResult(lignes));
+        });
+    }
+
+    public void incrementerStock(int id, Runnable onDone) {
+        executor.execute(() -> {
+            dao.incrementerStock(id);
+            postMain(onDone);
+        });
+    }
+
     public void ajouter(Medicament medicament, Runnable onDone) {
         executor.execute(() -> {
             dao.insert(medicament);

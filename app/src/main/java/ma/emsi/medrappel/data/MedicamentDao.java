@@ -42,4 +42,13 @@ public interface MedicamentDao {
 
     @Query("SELECT COUNT(*) FROM medicaments WHERE quantite <= seuilAlerte")
     int countAlertesStock();
+
+    @Query("SELECT * FROM medicaments WHERE codeBarres = :code LIMIT 1")
+    Medicament getByCodeBarres(String code);
+
+    @Query("UPDATE medicaments SET quantite = quantite - 1 WHERE id = :id AND quantite > 0")
+    int decrementerStock(int id);
+
+    @Query("UPDATE medicaments SET quantite = quantite + 1 WHERE id = :id")
+    void incrementerStock(int id);
 }

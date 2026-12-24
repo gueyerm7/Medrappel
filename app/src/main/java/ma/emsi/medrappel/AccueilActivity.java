@@ -11,7 +11,11 @@
 package ma.emsi.medrappel;
 
 import android.Manifest;
+import android.app.AlarmManager;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -47,6 +51,7 @@ public class AccueilActivity extends AppCompatActivity {
     private static final String TAG = "CycleVie";
     private static final int REQUEST_AJOUT = 101;
     private static final int REQUEST_NOTIF = 301;
+    private static final int REQUEST_ALARME_EXACT = 302;
 
     private MedicamentRepository repository;
     private MedicamentAdapter adapter;
@@ -74,6 +79,7 @@ public class AccueilActivity extends AppCompatActivity {
             ActivityCompat.requestPermissions(this,
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIF);
         }
+        demanderAlarmesExactes();
         tvResume = findViewById(R.id.tvResume);
         listMedicaments = findViewById(R.id.listMedicaments);
         progress = findViewById(R.id.progressAccueil);
@@ -92,6 +98,29 @@ public class AccueilActivity extends AppCompatActivity {
 
         FloatingActionButton fab = findViewById(R.id.fabAjouter);
         fab.setOnClickListener(v -> ouvrirAjout());
+    }
+
+    /**
+     * Android 12+ exige une autorisation speciale pour les alarmes exactes.
+     * On ouvre l'ecran systeme dedie ; si l'utilisateur refuse, les rappels
+     * restent programmes en mode inexact (repli dans RappelScheduler).
+     */
+    private void demanderAlarmesExactes() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        AlarmManager alarmManager =
+                (AlarmManager) getSystemService(ALARM_SERVICE);
+        if (alarmManager == null || RappelScheduler.alarmesExactesAutorisees(alarmManager)) {
+            return;
+        }
+        try {
+            Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getPackageName()));
+            startActivityForResult(intent, REQUEST_ALARME_EXACT);
+        } catch (Exception ignored) {
+            // Ecran indisponible sur ce terminal : repli inexact silencieux.
+        }
     }
 
     private void rafraichir() {

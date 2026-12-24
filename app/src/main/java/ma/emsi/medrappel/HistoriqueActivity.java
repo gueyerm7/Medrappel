@@ -102,32 +102,44 @@ public class HistoriqueActivity extends AppCompatActivity {
 
             new AlertDialog.Builder(this)
                     .setTitle(R.string.choisir_medicament)
-                    .setItems(noms, (dialog, which) -> choisirDate(noms[which]))
+                    .setItems(noms, (dialog, which) -> {
+                        Medicament choisi = medicaments.get(which);
+                        choisirDate(choisi.getId(), choisi.getNom());
+                    })
                     .setNegativeButton(R.string.annuler, null)
                     .show();
         });
     }
 
-    private void choisirDate(String nomMedicament) {
+    private void choisirDate(int medicamentId, String nomMedicament) {
         Calendar calendrier = Calendar.getInstance();
         new DatePickerDialog(this, (view, year, month, dayOfMonth) ->
-                choisirHeure(nomMedicament, year, month, dayOfMonth),
+                choisirHeure(medicamentId, nomMedicament, year, month, dayOfMonth),
                 calendrier.get(Calendar.YEAR), calendrier.get(Calendar.MONTH),
                 calendrier.get(Calendar.DAY_OF_MONTH)).show();
     }
 
-    private void choisirHeure(String nomMedicament, int year, int month, int dayOfMonth) {
+    private void choisirHeure(int medicamentId, String nomMedicament, int year, int month, int dayOfMonth) {
         Calendar calendrier = Calendar.getInstance();
         new TimePickerDialog(this, (view, hourOfDay, minute) -> {
             Calendar datePrise = Calendar.getInstance();
             datePrise.set(year, month, dayOfMonth, hourOfDay, minute, 0);
             datePrise.set(Calendar.MILLISECOND, 0);
 
-            priseRepository.ajouter(new Prise(0, nomMedicament,
-                    datePrise.getTimeInMillis(), Prise.STATUT_PRISE), () -> {
-                chargerPrises();
-                Toast.makeText(this, R.string.prise_ajoutee, Toast.LENGTH_SHORT).show();
-            });
+            Prise nouvelle = new Prise(0, nomMedicament,
+                    datePrise.getTimeInMillis(), Prise.STATUT_PRISE);
+            nouvelle.setMedicamentId(medicamentId);
+            priseRepository.ajouter(nouvelle, () ->
+                    medicamentRepository.decrementerStock(medicamentId, lignes -> {
+                        chargerPrises();
+                        if (lignes > 0) {
+                            Toast.makeText(this, R.string.prise_ajoutee_stock,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(this, R.string.prise_stock_epuise,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }));
         }, calendrier.get(Calendar.HOUR_OF_DAY), calendrier.get(Calendar.MINUTE), true).show();
     }
 
@@ -138,9 +150,19 @@ public class HistoriqueActivity extends AppCompatActivity {
                         prise.getNomMedicament(), prise.getDateTexte(), prise.getHeureTexte()))
                 .setNegativeButton(R.string.annuler, null)
                 .setPositiveButton(R.string.supprimer, (dialog, which) -> {
+                    int medicamentId = prise.getMedicamentId();
                     priseRepository.supprimer(prise.getId(), () -> {
-                        chargerPrises();
-                        Toast.makeText(this, R.string.prise_supprimee, Toast.LENGTH_SHORT).show();
+                        if (medicamentId > 0) {
+                            medicamentRepository.incrementerStock(medicamentId, () -> {
+                                chargerPrises();
+                                Toast.makeText(this, R.string.prise_supprimee,
+                                        Toast.LENGTH_SHORT).show();
+                            });
+                        } else {
+                            chargerPrises();
+                            Toast.makeText(this, R.string.prise_supprimee,
+                                    Toast.LENGTH_SHORT).show();
+                        }
                     });
                 })
                 .show();

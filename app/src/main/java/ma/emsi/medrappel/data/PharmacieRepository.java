@@ -22,10 +22,10 @@ public final class PharmacieRepository {
     private final List<Pharmacie> pharmacies = new ArrayList<>();
 
     private PharmacieRepository() {
-        pharmacies.add(new Pharmacie(1, "Pharmacie Centrale", "12 avenue Hassan II, Casablanca", "0,6 km", false, "0522000001"));
-        pharmacies.add(new Pharmacie(2, "Pharmacie du Parc", "45 boulevard Zerktouni, Casablanca", "1,2 km", true, "0522000002"));
-        pharmacies.add(new Pharmacie(3, "Pharmacie Al Amal", "8 rue Ibn Battouta, Casablanca", "2,1 km", false, "0522000003"));
-        pharmacies.add(new Pharmacie(4, "Pharmacie de la Gare", "Place de la gare, Casablanca", "3,4 km", true, "0522000004"));
+        pharmacies.add(new Pharmacie(1, "Pharmacie de Gueliz", "Avenue Mohammed V, Gueliz, Marrakech", "0,6 km", false, "0524430001"));
+        pharmacies.add(new Pharmacie(2, "Pharmacie Al Moussafirine", "Rue de la Liberte, Hivernage, Marrakech", "1,2 km", true, "0524430002"));
+        pharmacies.add(new Pharmacie(3, "Pharmacie de la Medina", "Place Jemaa El Fna, Medina, Marrakech", "2,1 km", false, "0524430003"));
+        pharmacies.add(new Pharmacie(4, "Pharmacie de la Gare", "Avenue Hassan II, Gare, Marrakech", "3,4 km", true, "0524430004"));
     }
 
     public static synchronized PharmacieRepository getInstance() {

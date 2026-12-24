@@ -299,8 +299,38 @@ public class AjoutMedicamentActivity extends AppCompatActivity {
             String code = data.getStringExtra(ScanActivity.EXTRA_CODE_BARRES);
             if (code != null && !code.isEmpty()) {
                 etCodeBarres.setText(code);
-                Toast.makeText(this, getString(R.string.scan_code_lu, code),
-                        Toast.LENGTH_SHORT).show();
+                // Un code-barres ne contient ni nom ni dosage : on cherche dans la base locale.
+                repository.getParCodeBarres(code, connu -> {
+                    if (connu != null) {
+                        remplirDepuisConnu(connu);
+                        Toast.makeText(this,
+                                getString(R.string.scan_connu, connu.getNom()),
+                                Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(this, getString(R.string.scan_code_lu, code),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        }
+    }
+
+    /**
+     * Pre-remplit nom, dosage et forme depuis un medicament deja en base
+     * (meme code-barres). Ne touche pas aux autres champs saisis.
+     */
+    private void remplirDepuisConnu(Medicament connu) {
+        if (etatRestaure) {
+            return;
+        }
+        etNom.setText(connu.getNom());
+        etDosage.setText(connu.getDosage());
+
+        ArrayAdapter adapter = (ArrayAdapter) spinnerForme.getAdapter();
+        if (adapter != null) {
+            int position = adapter.getPosition(connu.getForme());
+            if (position >= 0) {
+                spinnerForme.setSelection(position);
             }
         }
     }

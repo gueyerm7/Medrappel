@@ -25,9 +25,9 @@ import ma.emsi.medrappel.R;
 import ma.emsi.medrappel.model.Medicament;
 
 /**
- * Planifie une alarme inexacte a l'heure de rappel du medicament.
- * Les alarmes inexactes ne demandent pas la permission speciale
- * SCHEDULE_EXACT_ALARM introduite sous Android 12.
+ * Planifie une alarme a l'heure de rappel du medicament.
+ * Alarme exacte si la permission speciale est accordee (Android 12+),
+ * sinon alarme inexacte en repli (fenetre jusqu'a 1h sur Android 12+).
  */
 public final class RappelScheduler {
 
@@ -90,10 +90,26 @@ public final class RappelScheduler {
             return;
         }
         try {
-            alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP, cible.getTimeInMillis(), pendingIntent);
+            if (alarmesExactesAutorisees(alarmManager)) {
+                alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, cible.getTimeInMillis(), pendingIntent);
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, cible.getTimeInMillis(), pendingIntent);
+            }
         } catch (RuntimeException e) {
             alarmManager.set(AlarmManager.RTC_WAKEUP, cible.getTimeInMillis(), pendingIntent);
+        }
+    }
+
+    public static boolean alarmesExactesAutorisees(AlarmManager alarmManager) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager == null) {
+            return Build.VERSION.SDK_INT < Build.VERSION_CODES.S;
+        }
+        try {
+            return alarmManager.canScheduleExactAlarms();
+        } catch (RuntimeException e) {
+            return false;
         }
     }
 

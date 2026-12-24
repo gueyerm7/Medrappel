@@ -26,6 +26,7 @@ public class Prise {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
+    private int medicamentId;
     private String nomMedicament;
     private long dateHeure;
     private String statut;
@@ -46,6 +47,14 @@ public class Prise {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public int getMedicamentId() {
+        return medicamentId;
+    }
+
+    public void setMedicamentId(int medicamentId) {
+        this.medicamentId = medicamentId;
     }
 
     public String getNomMedicament() {
